@@ -1,0 +1,27 @@
+import { fetchJson, toIso } from "../http";
+import type { Scraper } from "../types";
+
+interface GhJob {
+  id: number;
+  title: string;
+  absolute_url: string;
+  first_published?: string | null;
+  updated_at?: string | null;
+}
+
+/** https://developers.greenhouse.io/job-board.html — public, no auth. */
+export const greenhouse: Scraper = async (c) => {
+  const data = await fetchJson<{ jobs: GhJob[] }>(
+    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.slug!)}/jobs`,
+  );
+  return data.jobs.map((j) => ({
+    companyId: c.id,
+    companyName: c.name,
+    jobId: String(j.id),
+    title: j.title.trim(),
+    url: j.absolute_url,
+    // first_published = when the job went live. updated_at changes on every edit, so it's not used.
+    postedAt: toIso(j.first_published),
+    salary: null,
+  }));
+};

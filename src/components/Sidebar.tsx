@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Hexagon, History } from "lucide-react";
+import { Briefcase, History } from "lucide-react";
 import { companies } from "@config";
 
 const NAV = [
@@ -17,7 +18,7 @@ export function Sidebar() {
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-sunken max-md:hidden">
       <div className="flex h-12 items-center gap-3 border-b border-line px-3">
-        <Hexagon className="size-6" strokeWidth={2} />
+        <Image src="/logo.png" alt="RoleLog logo" width={28} height={28} className="rounded-md border border-line" priority />
         <span className="text-base font-semibold">RoleLog</span>
       </div>
 

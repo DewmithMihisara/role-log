@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+/* Design tokens taken from the ResumeLog Figma file. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #266df0;
+  --color-primary-hover: #1d5fd9;
+  --color-selected: #e9f2ff;
+  --color-hover: #00000005;
+  --color-surface: #ffffff;
+  --color-sunken: #fbfbfb;
+  --color-line: #eeeff1;
+  --color-control: #00000017;
+  --color-ink: #101112;
+  --color-muted: #000000a1;
+  --color-subtle: #00000080;
+  --color-danger: #eb3b3b;
+  --color-orange: #fb923c;
+}
+
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-surface text-sm text-ink antialiased;
+  letter-spacing: -0.07px;
+}
+
+input[type="checkbox"] {
+  @apply size-4 cursor-pointer rounded accent-primary;
 }

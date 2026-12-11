@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, History, Inbox, Search } from "lucide-react";
 import type { UsedJobsPage } from "@/db/usedJobsRepo";
 import { Button, EmptyState, PageHeader, Toolbar } from "@/components/ui";
+import { api } from "@/lib/api";
 
 const date = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -28,8 +29,8 @@ export default function HistoryPage() {
   useEffect(() => {
     const ctrl = new AbortController();
     setLoading(true);
-    fetch(`/api/used-jobs?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(query)}`, { signal: ctrl.signal })
-      .then((r) => r.json())
+    api(`/api/used-jobs?page=${page}&pageSize=${pageSize}&q=${encodeURIComponent(query)}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d: UsedJobsPage) => setData(d))
       .catch(() => {})
       .finally(() => setLoading(false));

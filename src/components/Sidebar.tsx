@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Briefcase, History } from "lucide-react";
 import { companies } from "@config";
+import { logout, UserMenu } from "./UserMenu";
 
 const NAV = [
   { href: "/", label: "Generate post", icon: Briefcase, color: "bg-primary" },
@@ -42,6 +43,7 @@ export function Sidebar() {
       <p className="mt-auto border-t border-line px-4 py-3 text-xs text-subtle">
         Tracking <span className="font-medium text-ink">{active}</span> companies
       </p>
+      <UserMenu />
     </aside>
   );
 }
@@ -56,6 +58,9 @@ export function MobileNav() {
           {label}
         </Link>
       ))}
+      <button onClick={logout} className="ml-auto text-muted">
+        Log out
+      </button>
     </nav>
   );
 }

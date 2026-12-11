@@ -7,6 +7,7 @@ import { buildCaption } from "@/caption/buildCaption";
 import { jobKey, type Candidate } from "@/scrapers/filter";
 import type { RunResult } from "@/scrapers/run";
 import { Button, EmptyState, PageHeader, Toast, Toolbar, timeAgo } from "@/components/ui";
+import { api } from "@/lib/api";
 
 const LINKEDIN_LIMIT = 3000;
 const DAY_OPTIONS = [1, 2, 3, 5, 7, 14];
@@ -24,12 +25,12 @@ export default function GeneratePage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/scrape", {
+      const res = await api("/api/scrape", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ recentDays }),
       });
-      if (!res.ok) throw new Error(`Scraping failed (${res.status}). Check the terminal running "npm run dev".`);
+      if (!res.ok) throw new Error(`Scraping failed (${res.status}). Please try again.`);
       const data = (await res.json()) as RunResult;
       const sel: Record<string, boolean> = {};
       data.results.forEach((r) => r.candidates.forEach((c) => (sel[jobKey(c.companyId, c.jobId)] = c.selected)));
@@ -69,7 +70,7 @@ export default function GeneratePage() {
 
   async function copyAndMarkUsed() {
     await navigator.clipboard.writeText(caption);
-    const res = await fetch("/api/used-jobs", {
+    const res = await api("/api/used-jobs", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ caption, jobs: chosen }),

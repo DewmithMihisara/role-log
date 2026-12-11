@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS used_jobs (
   PRIMARY KEY (company_id, job_id)
 );
 CREATE INDEX IF NOT EXISTS used_jobs_used_at ON used_jobs(used_at DESC);
+CREATE INDEX IF NOT EXISTS used_jobs_batch_id ON used_jobs(batch_id);
 CREATE TABLE IF NOT EXISTS seen_jobs (
   company_id TEXT NOT NULL,
   job_id TEXT NOT NULL,
@@ -46,3 +47,5 @@ ALTER TABLE used_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE seen_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
+-- Supabase only: the public API roles get no privileges at all.
+REVOKE ALL ON post_batches, used_jobs, seen_jobs, users, login_attempts FROM anon, authenticated;

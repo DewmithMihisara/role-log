@@ -1,4 +1,4 @@
-import { count, desc, like, or } from "drizzle-orm";
+import { count, desc, ilike, or } from "drizzle-orm";
 import type { Db } from "./client";
 import { postBatches, usedJobs } from "./schema";
 
@@ -13,16 +13,16 @@ export interface SaveJobInput {
 }
 
 /** Save a generated post and mark its jobs as used, in one transaction. */
-export function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], now = new Date()) {
+export async function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], now = new Date()): Promise<number> {
   const usedAt = now.toISOString();
-  return db.transaction((tx) => {
-    const batch = tx
+  return db.transaction(async (tx) => {
+    const [batch] = await tx
       .insert(postBatches)
       .values({ createdAt: usedAt, caption, jobCount: jobs.length })
-      .returning({ id: postBatches.id })
-      .get();
+      .returning({ id: postBatches.id });
     if (jobs.length) {
-      tx.insert(usedJobs)
+      await tx
+        .insert(usedJobs)
         .values(
           jobs.map((j) => ({
             companyId: j.companyId,
@@ -36,8 +36,7 @@ export function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], now = n
             batchId: batch.id,
           })),
         )
-        .onConflictDoNothing()
-        .run();
+        .onConflictDoNothing();
     }
     return batch.id;
   });
@@ -51,22 +50,24 @@ export interface UsedJobsPage {
   totalPages: number;
 }
 
-/** DB-level pagination: LIMIT/OFFSET + COUNT(*), optional search on company/title. */
-export function listUsedJobs(db: Db, page = 1, pageSize = 20, search = ""): UsedJobsPage {
+/** Escape LIKE wildcards so user search text is matched literally. */
+const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** DB-level pagination: LIMIT/OFFSET + COUNT(*), optional case-insensitive search on company/title. */
+export async function listUsedJobs(db: Db, page = 1, pageSize = 20, search = ""): Promise<UsedJobsPage> {
   pageSize = Math.min(Math.max(1, Math.floor(pageSize) || 20), 100);
   page = Math.max(1, Math.floor(page) || 1);
-  const q = search.trim();
-  const where = q ? or(like(usedJobs.companyName, `%${q}%`), like(usedJobs.title, `%${q}%`)) : undefined;
+  const q = likeEscape(search.trim().slice(0, 100));
+  const where = q ? or(ilike(usedJobs.companyName, `%${q}%`), ilike(usedJobs.title, `%${q}%`)) : undefined;
 
-  const total = db.select({ n: count() }).from(usedJobs).where(where).get()?.n ?? 0;
-  const rows = db
+  const [{ n: total }] = await db.select({ n: count() }).from(usedJobs).where(where);
+  const rows = await db
     .select()
     .from(usedJobs)
     .where(where)
     .orderBy(desc(usedJobs.usedAt), usedJobs.companyName, usedJobs.title)
     .limit(pageSize)
-    .offset((page - 1) * pageSize)
-    .all();
+    .offset((page - 1) * pageSize);
 
   return { rows, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
 }

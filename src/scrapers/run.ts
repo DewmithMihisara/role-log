@@ -55,8 +55,8 @@ async function scrapeOne(db: Db, c: CompanyConfig, now: Date, recentDays: number
   const base = { companyId: c.id, companyName: c.name, careersUrl: c.careersUrl };
   try {
     const jobs = await scraperFor(c)(c);
-    const firstSeen = recordSeen(db, c.id, jobs, now);
-    const used = loadUsed(db, c.id, jobs);
+    const firstSeen = await recordSeen(db, c.id, jobs, now);
+    const used = await loadUsed(db, c.id, jobs);
     const candidates = selectCandidates(jobs, {
       now,
       recentDays,
@@ -78,18 +78,18 @@ async function scrapeOne(db: Db, c: CompanyConfig, now: Date, recentDays: number
  * The very first scrape of a company is a baseline: undated jobs found then are NOT
  * reported as new (otherwise the first run would flood the caption with old jobs).
  */
-function recordSeen(db: Db, companyId: string, jobs: Job[], now: Date): Map<string, string> {
-  const existing = db.select().from(seenJobs).where(eq(seenJobs.companyId, companyId)).all();
+async function recordSeen(db: Db, companyId: string, jobs: Job[], now: Date): Promise<Map<string, string>> {
+  const existing = await db.select().from(seenJobs).where(eq(seenJobs.companyId, companyId));
   const known = new Map(existing.map((r) => [r.jobId, r.firstSeenAt]));
   const isBaseline = existing.length === 0;
   const nowIso = now.toISOString();
 
   const fresh = jobs.filter((j) => !known.has(j.jobId));
-  if (fresh.length) {
-    db.insert(seenJobs)
-      .values(fresh.map((j) => ({ companyId, jobId: j.jobId, firstSeenAt: nowIso })))
-      .onConflictDoNothing()
-      .run();
+  for (let i = 0; i < fresh.length; i += 500) {
+    await db
+      .insert(seenJobs)
+      .values(fresh.slice(i, i + 500).map((j) => ({ companyId, jobId: j.jobId, firstSeenAt: nowIso })))
+      .onConflictDoNothing();
   }
 
   const out = new Map<string, string>();
@@ -100,18 +100,17 @@ function recordSeen(db: Db, companyId: string, jobs: Job[], now: Date): Map<stri
   return out;
 }
 
-function loadUsed(db: Db, companyId: string, jobs: Job[]): Set<string> {
+async function loadUsed(db: Db, companyId: string, jobs: Job[]): Promise<Set<string>> {
   if (!jobs.length) return new Set();
   const ids = jobs.map((j) => j.jobId);
   const rows: { jobId: string }[] = [];
-  // SQLite has a parameter limit; chunk large boards.
+  // Chunk large boards to keep queries small.
   for (let i = 0; i < ids.length; i += 500) {
     rows.push(
-      ...db
+      ...(await db
         .select({ jobId: usedJobs.jobId })
         .from(usedJobs)
-        .where(and(eq(usedJobs.companyId, companyId), inArray(usedJobs.jobId, ids.slice(i, i + 500))))
-        .all(),
+        .where(and(eq(usedJobs.companyId, companyId), inArray(usedJobs.jobId, ids.slice(i, i + 500))))),
     );
   }
   return new Set(rows.map((r) => jobKey(companyId, r.jobId)));

@@ -1,22 +1,44 @@
-import Database from "better-sqlite3";
-import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import postgres from "postgres";
 import * as schema from "./schema";
 
-export type Db = BetterSQLite3Database<typeof schema>;
+/** Any Drizzle Postgres database (postgres-js in the app, PGlite in tests). */
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-export function openDb(file = process.env.ROLELOG_DB ?? path.join(process.cwd(), "data", "rolelog.db")): Db {
-  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
-  const sqlite = new Database(file);
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
-  sqlite.exec(schema.DDL);
-  return drizzle(sqlite, { schema });
+/**
+ * Connect to Postgres (Supabase). Use the *Transaction pooler* URI (port 6543):
+ * it doesn't support prepared statements, hence `prepare: false`.
+ */
+export function openDb(url = process.env.DATABASE_URL): Db {
+  if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
+  const client = postgres(url, {
+    prepare: false,
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    onnotice: () => {}, // "already exists, skipping" etc.
+  });
+  return drizzle(client, { schema }) as unknown as Db;
 }
 
-// Reuse a single connection across Next.js hot reloads.
-const g = globalThis as unknown as { __rolelogDb?: Db };
-export function getDb(): Db {
-  return (g.__rolelogDb ??= openDb());
+/** Create tables if they don't exist yet (idempotent). */
+export async function applySchema(db: Db) {
+  for (const stmt of schema.DDL.split(";").map((s) => s.trim()).filter(Boolean)) {
+    await db.execute(sql.raw(stmt));
+  }
+}
+
+// One connection per server instance (also survives Next.js hot reloads).
+const g = globalThis as unknown as { __rolelogDb?: Promise<Db> };
+export function getDb(): Promise<Db> {
+  return (g.__rolelogDb ??= (async () => {
+    const db = openDb();
+    await applySchema(db);
+    return db;
+  })().catch((e) => {
+    g.__rolelogDb = undefined; // retry on next request
+    throw e;
+  }));
 }

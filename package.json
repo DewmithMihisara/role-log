@@ -11,24 +11,31 @@
     "scrape:one": "tsx scripts/scrape.ts",
     "detect": "tsx scripts/detect.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "user:create": "tsx scripts/create-user.ts",
+    "migrate:sqlite": "tsx scripts/migrate-sqlite.ts"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
+    "bcryptjs": "^3.0.3",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "p-limit": "^7.3.3",
+    "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/bcryptjs": "^2.4.6",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "better-sqlite3": "^13.2.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",

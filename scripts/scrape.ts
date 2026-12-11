@@ -5,7 +5,8 @@
  *   npm run scrape -- --days 7          -> custom window
  * Does NOT mark anything as used.
  */
-import { openDb } from "@/db/client";
+import "./env";
+import { getDb } from "@/db/client";
 import { runScrape } from "@/scrapers/run";
 
 const args = process.argv.slice(2);
@@ -16,7 +17,7 @@ for (let i = 0; i < args.length; i++) {
   else only.push(args[i]);
 }
 
-const res = await runScrape({ db: openDb(), recentDays, only });
+const res = await runScrape({ db: await getDb(), recentDays, only });
 for (const r of res.results) {
   const head = `${r.companyName} [${r.companyId}] — ${r.totalOpen} open, ${r.candidates.length} new (${r.ms}ms)`;
   if (r.error) {
@@ -28,3 +29,4 @@ for (const r of res.results) {
     console.log(`    ${c.selected ? "[x]" : "[ ]"} ${c.title}${c.salary ? ` (${c.salary})` : ""} — ${c.effectiveDate.slice(0, 10)} — ${c.url}`);
   }
 }
+process.exit(0);

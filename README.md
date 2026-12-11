@@ -1,13 +1,16 @@
 # RoleLog Scraper
 
-Local tool that collects recently posted jobs from company career pages and builds a
-ready-to-paste caption for the RoleLog LinkedIn page.
+Collects recently posted jobs from company career pages and builds a ready-to-paste
+caption for the RoleLog LinkedIn page. Runs on **Vercel**, data in **Supabase** (Postgres),
+behind a username/password login.
 
-## Run it
+## Run it locally
 
 ```bash
 npm install
-npm run dev          # open http://localhost:3000
+cp .env.example .env.local   # fill in DATABASE_URL and JWT_SECRET
+npm run user:create -- <username>   # first time only
+npm run dev                  # open http://localhost:3000 and sign in
 ```
 
 1. **Generate**: click **Start**. Recent, not-yet-used jobs appear grouped by company, and the top 2 per company are pre-ticked.
@@ -15,7 +18,30 @@ npm run dev          # open http://localhost:3000
 3. Click **Copy & mark as used** to copy the caption and save those jobs, so they never show up again.
 4. **Used jobs**: every job that went into a post, with search and database-level pagination.
 
-The data lives in `data/rolelog.db` (SQLite). Back it up by copying that file.
+## Deploy (Supabase + Vercel)
+
+1. **Supabase**: create a project. Optional: run [supabase/schema.sql](supabase/schema.sql) in the SQL Editor
+   (the app creates the tables on first request anyway).
+2. Copy **Connect → Transaction pooler** connection string (port 6543) into `.env.local` as `DATABASE_URL`,
+   and generate a `JWT_SECRET` (see [.env.example](.env.example)).
+3. Create your login: `npm run user:create -- <username>`.
+4. Old local data? `npm run migrate:sqlite` copies `data/rolelog.db` into Supabase (safe to re-run).
+5. **Vercel**: *Add New → Project*, import the GitHub repo, add `DATABASE_URL` and `JWT_SECRET`
+   under *Environment Variables*, deploy. Every push to `main` redeploys.
+
+## Security
+
+- **No public sign-up.** Users are created from the terminal (`npm run user:create`). Passwords are hashed with bcrypt (cost 12).
+- **JWT sessions** in `HttpOnly`, `Secure`, `SameSite=Strict` cookies: a 15-minute access token plus a 7-day refresh token
+  (rotated on use, only sent to `/api/auth/*`). Tokens are HS256 with a pinned algorithm, issuer, audience and type.
+- **Revocation**: logging out or changing the password bumps the user's `token_version`, which kills every session on every device.
+- **Brute-force protection**: 5 wrong passwords lock the account for 15 minutes, and 10 failures per IP in 15 minutes are blocked.
+  Errors are generic and timing is the same whether or not the user exists.
+- **Every request is checked twice**: `src/proxy.ts` gates all pages and APIs, and each API route re-verifies the token against the database.
+- **CSRF**: `SameSite=Strict` plus an `Origin` check on every POST.
+- **Headers**: nonce-based Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy and Permissions-Policy.
+- **Database**: Row Level Security is on for every table with no policies, so Supabase's public REST API can't read anything.
+  The app connects with the database connection string, which is a server-only secret.
 
 ## Add a company
 
@@ -59,5 +85,7 @@ scraper sees it. The first scrape of such a company is only a baseline.
 | `npm run dev` | UI |
 | `npm run scrape [-- ids --days N]` | Scrape from the terminal (does not mark anything as used) |
 | `npm run detect -- <url>` | Find the ATS and slug for a careers page |
+| `npm run user:create -- <name>` | Create a login (prompts for the password) |
+| `npm run migrate:sqlite` | Copy old local SQLite data into Supabase |
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |

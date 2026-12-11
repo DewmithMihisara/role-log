@@ -10,12 +10,14 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 /**
  * Connect to Postgres (Supabase). Use the *Transaction pooler* URI (port 6543):
  * it doesn't support prepared statements, hence `prepare: false`.
+ * `max` matches the scrape concurrency so parallel queries each get their own
+ * connection: pipelining several queries over one connection stalls behind Supavisor.
  */
 export function openDb(url = process.env.DATABASE_URL): Db {
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
   const client = postgres(url, {
     prepare: false,
-    max: 1,
+    max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
     onnotice: () => {}, // "already exists, skipping" etc.

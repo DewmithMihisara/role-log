@@ -1,6 +1,6 @@
-import { count, desc, ilike, or } from "drizzle-orm";
+import { count, desc, eq, getTableColumns, ilike, or } from "drizzle-orm";
 import type { Db } from "./client";
-import { postBatches, usedJobs } from "./schema";
+import { postBatches, usedJobs, users } from "./schema";
 
 export interface SaveJobInput {
   companyId: string;
@@ -13,12 +13,12 @@ export interface SaveJobInput {
 }
 
 /** Save a generated post and mark its jobs as used, in one transaction. */
-export async function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], now = new Date()): Promise<number> {
+export async function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], userId: number | null = null, now = new Date()): Promise<number> {
   const usedAt = now.toISOString();
   return db.transaction(async (tx) => {
     const [batch] = await tx
       .insert(postBatches)
-      .values({ createdAt: usedAt, caption, jobCount: jobs.length })
+      .values({ createdAt: usedAt, caption, jobCount: jobs.length, createdBy: userId })
       .returning({ id: postBatches.id });
     if (jobs.length) {
       await tx
@@ -34,6 +34,7 @@ export async function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], n
             postedAt: j.postedAt ?? null,
             usedAt,
             batchId: batch.id,
+            usedBy: userId,
           })),
         )
         .onConflictDoNothing();
@@ -43,7 +44,7 @@ export async function saveBatch(db: Db, caption: string, jobs: SaveJobInput[], n
 }
 
 export interface UsedJobsPage {
-  rows: (typeof usedJobs.$inferSelect)[];
+  rows: (typeof usedJobs.$inferSelect & { usedByUsername: string | null })[];
   total: number;
   page: number;
   pageSize: number;
@@ -62,8 +63,9 @@ export async function listUsedJobs(db: Db, page = 1, pageSize = 20, search = "")
 
   const [{ n: total }] = await db.select({ n: count() }).from(usedJobs).where(where);
   const rows = await db
-    .select()
+    .select({ ...getTableColumns(usedJobs), usedByUsername: users.username })
     .from(usedJobs)
+    .leftJoin(users, eq(users.id, usedJobs.usedBy))
     .where(where)
     .orderBy(desc(usedJobs.usedAt), usedJobs.companyName, usedJobs.title)
     .limit(pageSize)

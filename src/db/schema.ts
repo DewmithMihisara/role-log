@@ -1,11 +1,27 @@
 import { integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
 
+/** App users. No public sign-up: created with `npm run user:create`. */
+export const users = pgTable("users", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  /** Always stored lowercase. */
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  /** Bumped on logout / password change: invalidates every issued JWT. */
+  tokenVersion: integer("token_version").notNull().default(0),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: text("locked_until"),
+  createdAt: text("created_at").notNull(),
+  lastLoginAt: text("last_login_at"),
+});
+
 /** One generated LinkedIn post. */
 export const postBatches = pgTable("post_batches", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   createdAt: text("created_at").notNull(),
   caption: text("caption").notNull(),
   jobCount: integer("job_count").notNull(),
+  /** User who generated the post. */
+  createdBy: integer("created_by").references(() => users.id),
 });
 
 /** Jobs already used in a post. Primary key = (company_id, job_id). */
@@ -21,6 +37,8 @@ export const usedJobs = pgTable(
     postedAt: text("posted_at"),
     usedAt: text("used_at").notNull(),
     batchId: integer("batch_id").references(() => postBatches.id),
+    /** User who marked the job as used. */
+    usedBy: integer("used_by").references(() => users.id),
   },
   (t) => [primaryKey({ columns: [t.companyId, t.jobId] })],
 );
@@ -38,20 +56,6 @@ export const seenJobs = pgTable(
   },
   (t) => [primaryKey({ columns: [t.companyId, t.jobId] })],
 );
-
-/** App users. No public sign-up: created with `npm run user:create`. */
-export const users = pgTable("users", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  /** Always stored lowercase. */
-  username: text("username").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
-  /** Bumped on logout / password change: invalidates every issued JWT. */
-  tokenVersion: integer("token_version").notNull().default(0),
-  failedAttempts: integer("failed_attempts").notNull().default(0),
-  lockedUntil: text("locked_until"),
-  createdAt: text("created_at").notNull(),
-  lastLoginAt: text("last_login_at"),
-});
 
 /** Login attempts per IP, for rate limiting across serverless instances. */
 export const loginAttempts = pgTable("login_attempts", {
@@ -110,5 +114,9 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip_at ON login_attempts(ip, at);
+ALTER TABLE post_batches ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id);
+ALTER TABLE used_jobs ADD COLUMN IF NOT EXISTS used_by INTEGER REFERENCES users(id);
+CREATE INDEX IF NOT EXISTS post_batches_created_by ON post_batches(created_by);
+CREATE INDEX IF NOT EXISTS used_jobs_used_by ON used_jobs(used_by);
 ${TABLES.map((t) => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;`).join("\n")}
 `;

@@ -76,6 +76,7 @@ export default function HistoryPage() {
                 <th className="py-2 font-normal">Company</th>
                 <th className="py-2 font-normal max-md:hidden">Salary</th>
                 <th className="py-2 font-normal max-md:hidden">Posted</th>
+                <th className="py-2 pr-3 font-normal">Used by</th>
                 <th className="py-2 pr-4 font-normal">Used on</th>
               </tr>
             </thead>
@@ -91,6 +92,18 @@ export default function HistoryPage() {
                   <td className="py-2 pr-3 font-medium">{r.companyName}</td>
                   <td className="py-2 pr-3 text-muted max-md:hidden">{r.salary ?? "—"}</td>
                   <td className="py-2 pr-3 text-muted max-md:hidden">{date(r.postedAt)}</td>
+                  <td className="py-2 pr-3">
+                    {r.usedByUsername ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-white uppercase">
+                          {r.usedByUsername.slice(0, 1)}
+                        </span>
+                        {r.usedByUsername}
+                      </span>
+                    ) : (
+                      <span className="text-subtle">—</span>
+                    )}
+                  </td>
                   <td className="py-2 pr-4 text-muted">{date(r.usedAt)}</td>
                 </tr>
               ))}

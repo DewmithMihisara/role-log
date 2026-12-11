@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip_at ON login_attempts(ip, at);
+ALTER TABLE post_batches ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id);
+ALTER TABLE used_jobs ADD COLUMN IF NOT EXISTS used_by INTEGER REFERENCES users(id);
+CREATE INDEX IF NOT EXISTS post_batches_created_by ON post_batches(created_by);
+CREATE INDEX IF NOT EXISTS used_jobs_used_by ON used_jobs(used_by);
 ALTER TABLE post_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE used_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE seen_jobs ENABLE ROW LEVEL SECURITY;

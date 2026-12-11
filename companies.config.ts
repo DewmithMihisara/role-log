@@ -16,6 +16,10 @@ export const companies: CompanyConfig[] = [
   { id: "tensorwave", name: "TensorWave", careersUrl: "https://tensorwave.com/careers", ats: "ashby", slug: "tensorwave" },
   { id: "hadrian", name: "Hadrian", careersUrl: "https://www.hadrian.co/careers", ats: "ashby", slug: "hadrian-automation" },
   { id: "armada", name: "Armada", careersUrl: "https://www.armada.ai/careers", ats: "greenhouse", slug: "armada" },
+  { id: "convex", name: "Convex", careersUrl: "https://jobs.ashbyhq.com/convex-dev", ats: "ashby", slug: "convex-dev" },
+  { id: "writer", name: "Writer", careersUrl: "https://jobs.ashbyhq.com/writer", ats: "ashby", slug: "writer" },
+  { id: "pinecone", name: "Pinecone", careersUrl: "https://jobs.ashbyhq.com/pinecone", ats: "ashby", slug: "pinecone" },
+  { id: "collective", name: "Collective", careersUrl: "https://jobs.ashbyhq.com/collective", ats: "ashby", slug: "collective" },
 ];
 
 /**

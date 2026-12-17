@@ -1,41 +1,86 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AlertCircle, Briefcase, Check, Copy, ExternalLink, Loader2, RefreshCw, Search, X } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, Briefcase, Check, Copy, ListFilter, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
 import { companies, settings } from "@config";
-import { buildCaption } from "@/caption/buildCaption";
-import { jobKey, type Candidate } from "@/scrapers/filter";
-import type { RunResult } from "@/scrapers/run";
-import { Button, EmptyState, PageHeader, Toast, Toolbar, timeAgo } from "@/components/ui";
+import { buildCaption, LINKEDIN_LIMIT } from "@/caption/buildCaption";
+import { fitSelection } from "@/caption/fitSelection";
+import { CaptionPanel } from "@/components/generate/CaptionPanel";
+import { CompanyFilter } from "@/components/generate/CompanyFilter";
+import { CompanySection } from "@/components/generate/CompanySection";
+import { Button, EmptyState, PageHeader, Toast, Toolbar } from "@/components/ui";
 import { api } from "@/lib/api";
+import { jobKey, type Candidate } from "@/scrapers/filter";
+import { matchesRole, type RoleFilter } from "@/scrapers/role";
+import type { CompanyResult } from "@/scrapers/run";
 
-const LINKEDIN_LIMIT = 3000;
 const DAY_OPTIONS = [1, 2, 3, 5, 7, 14];
-const companyCount = companies.filter((c) => c.active !== false).length;
+const ROLE_OPTIONS: { value: RoleFilter; label: string }[] = [
+  { value: "all", label: "All roles" },
+  { value: "tech", label: "Tech" },
+  { value: "non-tech", label: "Non-tech" },
+];
+const activeCompanies = companies.filter((c) => c.active !== false);
+const keyOf = (c: Candidate) => jobKey(c.companyId, c.jobId);
 
 export default function GeneratePage() {
   const [recentDays, setRecentDays] = useState(settings.recentDays);
+  const [role, setRole] = useState<RoleFilter>("all");
+  const [unticked, setUnticked] = useState<Set<string>>(new Set());
+  const [filterOpen, setFilterOpen] = useState(false);
+  /** Companies checked so far, and the day range they were checked with. Null before the first scrape. */
+  const [loaded, setLoaded] = useState<{ days: number; results: CompanyResult[] } | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [toast, setToast] = useState<{ text: string } | null>(null);
 
-  async function scrape() {
+  const isOn = (c: Candidate) => selected.has(keyOf(c));
+
+  // What the filters let through. The caption only contains jobs from these sections.
+  const results = loaded?.results ?? [];
+  const matching = new Map(results.map((r) => [r.companyId, r.candidates.filter((c) => matchesRole(c.tech, role))]));
+  const sections = results
+    .filter((r) => !unticked.has(r.companyId))
+    .map((r) => ({ ...r, jobs: matching.get(r.companyId)! }))
+    .filter((r) => r.jobs.length);
+  const failed = results.filter((r) => r.error && !unticked.has(r.companyId));
+  const unchecked = activeCompanies.filter((c) => !unticked.has(c.id) && !matching.has(c.id));
+  // Checked companies without matching jobs drop out of the filter list.
+  const filterCompanies = activeCompanies
+    .filter((c) => matching.get(c.id)?.length !== 0)
+    .map((c) => ({ id: c.id, name: c.name, jobs: matching.get(c.id)?.length }));
+  const tickedCount = activeCompanies.filter((c) => !unticked.has(c.id)).length;
+
+  const captionGroups = sections.map((s) => ({ companyName: s.companyName, jobs: s.jobs.filter(isOn) }));
+  const chosen = captionGroups.flatMap((g) => g.jobs);
+  const caption = buildCaption(captionGroups, settings);
+
+  /** Load the next 10 companies with jobs. `fresh` starts over. */
+  async function load(fresh: boolean) {
+    const days = fresh || !loaded ? recentDays : loaded.days;
+    const ids = (fresh ? activeCompanies.filter((c) => !unticked.has(c.id)) : unchecked).map((c) => c.id);
+    if (fresh) {
+      setLoaded(null);
+      setSelected(new Set());
+    }
     setLoading(true);
     setError("");
     try {
       const res = await api("/api/scrape", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ recentDays }),
+        body: JSON.stringify({ companyIds: ids, recentDays: days, role }),
       });
       if (!res.ok) throw new Error(`Scraping failed (${res.status}). Please try again.`);
-      const data = (await res.json()) as RunResult;
-      const sel: Record<string, boolean> = {};
-      data.results.forEach((r) => r.candidates.forEach((c) => (sel[jobKey(c.companyId, c.jobId)] = c.selected)));
-      setSelected(sel);
-      setResult(data);
+      const added = ((await res.json()) as { results: CompanyResult[] }).results;
+
+      // Pre-tick the newest jobs of each new company while the caption still fits.
+      const incoming = added.map((r) => ({ companyName: r.companyName, jobs: r.candidates.filter((c) => c.selected) }));
+      const fits = fitSelection(fresh ? [] : captionGroups, incoming, settings);
+      const preTicked = incoming.filter((_, i) => fits[i]).flatMap((g) => g.jobs.map(keyOf));
+      setSelected((s) => new Set([...(fresh ? [] : s), ...preTicked]));
+      setLoaded((l) => ({ days, results: [...(fresh || !l ? [] : l.results), ...added] }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -43,44 +88,53 @@ export default function GeneratePage() {
     }
   }
 
-  const withJobs = useMemo(() => result?.results.filter((r) => r.candidates.length) ?? [], [result]);
-  const noJobs = result?.results.filter((r) => !r.candidates.length && !r.error) ?? [];
-  const failed = result?.results.filter((r) => r.error) ?? [];
-  const allCandidates = withJobs.flatMap((r) => r.candidates);
+  function setMany(jobs: Candidate[], on: boolean) {
+    setSelected((s) => {
+      const next = new Set(s);
+      for (const j of jobs) {
+        if (on) next.add(keyOf(j));
+        else next.delete(keyOf(j));
+      }
+      return next;
+    });
+  }
 
-  const isOn = (c: Candidate) => !!selected[jobKey(c.companyId, c.jobId)];
-  const chosen = allCandidates.filter(isOn);
+  function toggleCompany(id: string) {
+    setUnticked((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 
-  const caption = useMemo(
-    () =>
-      buildCaption(
-        withJobs.map((r) => ({ companyName: r.companyName, jobs: r.candidates.filter((c) => selected[jobKey(c.companyId, c.jobId)]) })),
-        settings,
-      ),
-    [withJobs, selected],
-  );
-
-  const setMany = (cands: Candidate[], value: boolean) =>
-    setSelected((s) => ({ ...s, ...Object.fromEntries(cands.map((c) => [jobKey(c.companyId, c.jobId), value])) }));
+  async function copyCaption() {
+    try {
+      await navigator.clipboard.writeText(caption);
+      return true;
+    } catch {
+      setToast({ text: "Your browser blocked copying. Nothing was saved." });
+      return false;
+    }
+  }
 
   async function copy() {
-    await navigator.clipboard.writeText(caption);
-    setToast({ text: "Caption copied" });
+    if (await copyCaption()) setToast({ text: "Caption copied" });
   }
 
   async function copyAndMarkUsed() {
-    await navigator.clipboard.writeText(caption);
+    if (!(await copyCaption())) return;
     const res = await api("/api/used-jobs", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ caption, jobs: chosen }),
     });
     if (!res.ok) {
-      setToast({ text: "Copied, but saving failed — try again" });
+      setToast({ text: "Copied, but saving failed. Try again." });
       return;
     }
-    const used = new Set(chosen.map((c) => jobKey(c.companyId, c.jobId)));
-    setResult((r) => r && { ...r, results: r.results.map((x) => ({ ...x, candidates: x.candidates.filter((c) => !used.has(jobKey(c.companyId, c.jobId))) })) });
+    const used = new Set(chosen.map(keyOf));
+    setLoaded((l) => l && { ...l, results: l.results.map((r) => ({ ...r, candidates: r.candidates.filter((c) => !used.has(keyOf(c))) })) });
+    setMany(chosen, false);
     setToast({ text: `Copied · ${used.size} jobs moved to Used jobs` });
   }
 
@@ -89,6 +143,22 @@ export default function GeneratePage() {
       <PageHeader icon={Briefcase} color="bg-primary" title="Generate post" />
 
       <Toolbar>
+        <Button onClick={() => setFilterOpen((o) => !o)} aria-expanded={filterOpen} className="lg:hidden">
+          <ListFilter className="size-4" /> Companies
+        </Button>
+        <div role="group" aria-label="Role" className="flex h-8 items-center rounded-md border border-control p-0.5">
+          {ROLE_OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              onClick={() => setRole(o.value)}
+              aria-pressed={role === o.value}
+              disabled={loading}
+              className={`h-full rounded px-2.5 disabled:opacity-50 ${role === o.value ? "bg-selected font-medium text-primary" : "text-muted hover:text-ink"}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
         <label className="flex h-8 items-center gap-2 rounded-md border border-control px-2.5 text-muted">
           Posted in last
           <select
@@ -103,190 +173,105 @@ export default function GeneratePage() {
             ))}
           </select>
         </label>
-        {result && !loading && (
+        {loaded && (
           <span className="px-2 text-muted">
-            <b className="font-medium text-ink">{allCandidates.length}</b> new jobs from{" "}
-            <b className="font-medium text-ink">{withJobs.length}</b> of {result.results.length} companies
+            <b className="font-medium text-ink">{sections.length}</b> {sections.length === 1 ? "company" : "companies"} with jobs · {tickedCount - unchecked.length} of {tickedCount} checked
           </span>
         )}
-        <Button variant="primary" onClick={scrape} disabled={loading} className="ml-auto">
+        <Button variant="primary" onClick={() => load(true)} disabled={loading || !tickedCount} className="ml-auto">
           {loading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-          {loading ? "Scraping…" : result ? "Scrape again" : "Scrape jobs"}
+          {loading ? "Scraping…" : loaded ? "Scrape again" : "Scrape jobs"}
         </Button>
       </Toolbar>
 
       {error && (
-        <div className="flex items-center gap-2 border-b border-red-100 bg-red-50 px-4 py-2 text-danger">
+        <div role="alert" className="flex items-center gap-2 border-b border-red-100 bg-red-50 px-4 py-2 text-danger">
           <AlertCircle className="size-4" /> {error}
         </div>
       )}
 
-      {/* ---------- First visit / loading ---------- */}
-      {!result && (
-        loading ? (
-          <EmptyState icon={Loader2} title={`Checking ${companyCount} companies…`} text="This usually takes a few seconds." />
-        ) : (
-          <EmptyState
-            icon={Search}
-            title="Find new jobs to post"
-            text={`Checks ${companyCount} companies for jobs posted in the last ${recentDays} days that you haven't posted yet.`}
-          >
-            <Button variant="primary" onClick={scrape}>
-              <RefreshCw className="size-4" /> Scrape jobs
-            </Button>
-          </EmptyState>
-        )
-      )}
+      <div className="flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-auto">
+        <CompanyFilter
+          companies={filterCompanies}
+          unticked={unticked}
+          onToggle={toggleCompany}
+          onToggleAll={(on) => setUnticked(on ? new Set() : new Set(activeCompanies.map((c) => c.id)))}
+          disabled={loading}
+          open={filterOpen}
+        />
 
-      {/* ---------- Results ---------- */}
-      {result && (
-        <div className={`flex min-h-0 flex-1 max-lg:flex-col ${loading ? "pointer-events-none opacity-50" : ""}`}>
-          {/* Job table */}
-          <div className="min-h-0 flex-1 overflow-auto">
-            {withJobs.length === 0 ? (
-              <EmptyState
-                icon={Check}
-                title="You're all caught up"
-                text={`No new jobs in the last ${recentDays} days. Try a longer time range or check back later.`}
-              />
-            ) : (
-              <table className="w-full border-collapse">
-                <thead className="sticky top-0 z-10 bg-white text-left text-muted">
-                  <tr className="border-b border-line">
-                    <th className="w-10 py-2 pl-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Select all"
-                        checked={chosen.length === allCandidates.length}
-                        onChange={(e) => setMany(allCandidates, e.target.checked)}
-                      />
-                    </th>
-                    <th className="py-2 font-normal">Job</th>
-                    <th className="w-36 py-2 font-normal max-sm:hidden">Salary</th>
-                    <th className="w-28 py-2 pr-4 font-normal">Posted</th>
-                  </tr>
-                </thead>
-                {withJobs.map((r) => {
-                  const all = r.candidates.every(isOn);
-                  return (
-                    <tbody key={r.companyId}>
-                      <tr className="border-b border-line bg-sunken">
-                        <td className="py-2 pl-4">
-                          <input
-                            type="checkbox"
-                            aria-label={`Select all ${r.companyName} jobs`}
-                            checked={all}
-                            onChange={() => setMany(r.candidates, !all)}
-                          />
-                        </td>
-                        <td colSpan={3} className="py-2 pr-4">
-                          <a href={r.careersUrl} target="_blank" className="group inline-flex items-center gap-1.5 font-semibold">
-                            {r.companyName}
-                            <ExternalLink className="size-3 text-subtle opacity-0 group-hover:opacity-100" />
-                          </a>
-                          <span className="ml-2 text-xs text-subtle">
-                            {r.candidates.filter(isOn).length}/{r.candidates.length} selected
-                          </span>
-                        </td>
-                      </tr>
-                      {r.candidates.map((c) => {
-                        const key = jobKey(c.companyId, c.jobId);
-                        const on = isOn(c);
-                        return (
-                          <tr
-                            key={key}
-                            onClick={() => setSelected((s) => ({ ...s, [key]: !s[key] }))}
-                            className={`cursor-pointer border-b border-line ${on ? "bg-selected" : "hover:bg-hover"}`}
-                          >
-                            <td className="py-2 pl-4">
-                              <input type="checkbox" checked={on} readOnly aria-label={c.title} />
-                            </td>
-                            <td className="py-2 pr-3">
-                              <span className="group inline-flex items-center gap-1.5">
-                                {c.title}
-                                <a
-                                  href={c.url}
-                                  target="_blank"
-                                  onClick={(e) => e.stopPropagation()}
-                                  title="Open job"
-                                  className="text-subtle opacity-0 group-hover:opacity-100 hover:text-primary"
-                                >
-                                  <ExternalLink className="size-3.5" />
-                                </a>
-                              </span>
-                            </td>
-                            <td className="py-2 text-muted max-sm:hidden">{c.salary ?? "—"}</td>
-                            <td className="py-2 pr-4 text-muted" title={new Date(c.effectiveDate).toLocaleString()}>
-                              {timeAgo(c.effectiveDate)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  );
-                })}
-              </table>
-            )}
-
-            {(noJobs.length > 0 || failed.length > 0) && (
-              <div className="space-y-2 px-4 py-4 text-xs">
-                {noJobs.length > 0 && (
-                  <p className="text-subtle">No new jobs from: {noJobs.map((r) => r.companyName).join(", ")}</p>
-                )}
-                {failed.map((r) => (
-                  <p key={r.companyId} className="flex items-start gap-1.5 text-danger">
-                    <AlertCircle className="mt-px size-3.5 shrink-0" />
-                    <span>
-                      <b className="font-medium">{r.companyName}</b> couldn&apos;t be checked: {r.error}
-                    </span>
-                  </p>
-                ))}
-              </div>
-            )}
-
-            {/* Floating selection bar (from the ResumeLog design) */}
-            {chosen.length > 0 && !loading && (
-              <div className="sticky bottom-6 z-20 mx-auto flex w-fit items-center gap-2 rounded-xl border border-line bg-white p-1.5 shadow-lg">
-                <span className="flex h-8 items-center gap-2 rounded-md border border-line bg-sunken pr-1 pl-2">
-                  <span className="grid h-4 min-w-4 place-items-center rounded-full px-1 bg-primary text-[10px] font-semibold text-white">
-                    {chosen.length}
-                  </span>
-                  selected
-                  <button onClick={() => setMany(allCandidates, false)} title="Clear selection" className="rounded p-0.5 text-subtle hover:text-ink">
-                    <X className="size-3.5" />
-                  </button>
-                </span>
-                <Button variant="primary" onClick={copyAndMarkUsed} disabled={caption.length > LINKEDIN_LIMIT}>
-                  <Copy className="size-3.5" /> Copy &amp; mark as used
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Caption panel */}
-          <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-sunken max-lg:w-full max-lg:border-t max-lg:border-l-0">
-            <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">
-              <span className="font-medium">Caption</span>
-              <span className={`text-xs ${caption.length > LINKEDIN_LIMIT ? "text-danger" : "text-subtle"}`}>
-                {caption.length.toLocaleString()} / {LINKEDIN_LIMIT.toLocaleString()}
-              </span>
-              <Button onClick={copy} disabled={!caption} className="ml-auto">
-                <Copy className="size-3.5" /> Copy
+        {!loaded ? (
+          loading ? (
+            <EmptyState icon={Loader2} title="Checking career pages…" text={`Looking for ${settings.companiesPerLoad} companies with new jobs.`} />
+          ) : (
+            <EmptyState
+              icon={Search}
+              title="Find new jobs to post"
+              text={`Loads ${settings.companiesPerLoad} companies at a time that have jobs posted in the last ${recentDays} days you haven't used yet.`}
+            >
+              <Button variant="primary" onClick={() => load(true)} disabled={!tickedCount}>
+                <RefreshCw className="size-4" /> Scrape jobs
               </Button>
+            </EmptyState>
+          )
+        ) : (
+          <>
+            <div className="min-h-0 min-w-0 flex-1 space-y-3 overflow-auto p-3 max-lg:flex-none max-lg:overflow-visible">
+              {sections.map((s) => (
+                <CompanySection key={s.companyId} name={s.companyName} careersUrl={s.careersUrl} jobs={s.jobs} isOn={isOn} onSet={setMany} />
+              ))}
+
+              {!sections.length && (
+                <EmptyState
+                  icon={Check}
+                  title={unchecked.length ? "No matching jobs so far" : "You're all caught up"}
+                  text={
+                    unchecked.length
+                      ? `${unchecked.length} companies haven't been checked yet.`
+                      : "No new jobs match these filters. Try a longer time range, another role or more companies."
+                  }
+                />
+              )}
+
+              {failed.length > 0 && (
+                <div className="rounded-lg border border-line px-3 py-2 text-danger">
+                  {failed.map((r) => (
+                    <p key={r.companyId}>
+                      {r.companyName}: {r.error}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {unchecked.length > 0 ? (
+                <Button onClick={() => load(false)} disabled={loading} className="h-10 w-full justify-center">
+                  {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+                  {loading ? "Checking companies…" : `Load another ${Math.min(settings.companiesPerLoad, unchecked.length)} companies`}
+                </Button>
+              ) : (
+                sections.length > 0 && <p className="py-2 text-center text-subtle">All selected companies are checked.</p>
+              )}
+
+              {chosen.length > 0 && (
+                <div className="sticky bottom-3 mx-auto flex w-fit items-center gap-2 rounded-lg border border-line bg-white p-2 shadow-lg">
+                  <span className="flex h-8 items-center gap-2 rounded-md border border-line bg-sunken pr-1 pl-2">
+                    <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">{chosen.length}</span>
+                    selected
+                    <button onClick={() => setMany(chosen, false)} title="Clear selection" className="rounded p-0.5 text-subtle hover:text-ink">
+                      <X className="size-3.5" />
+                    </button>
+                  </span>
+                  <Button variant="primary" onClick={copyAndMarkUsed} disabled={loading || caption.length > LINKEDIN_LIMIT}>
+                    <Copy className="size-3.5" /> Copy &amp; mark as used
+                  </Button>
+                </div>
+              )}
             </div>
-            {caption.length > LINKEDIN_LIMIT && (
-              <p className="border-b border-line px-4 py-2 text-xs text-danger">
-                Too long for LinkedIn — unselect a few jobs.
-              </p>
-            )}
-            {caption ? (
-              <pre className="min-h-60 flex-1 overflow-auto p-4 font-sans text-[13px] leading-relaxed whitespace-pre-wrap">{caption}</pre>
-            ) : (
-              <p className="flex-1 p-4 text-muted">Select jobs on the left to build your caption.</p>
-            )}
-          </aside>
-        </div>
-      )}
+
+            <CaptionPanel caption={caption} onCopy={copy} />
+          </>
+        )}
+      </div>
 
       <Toast message={toast} />
     </>

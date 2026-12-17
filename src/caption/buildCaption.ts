@@ -1,3 +1,6 @@
+/** Maximum length of a LinkedIn post. */
+export const LINKEDIN_LIMIT = 3000;
+
 export interface CaptionJob {
   title: string;
   url: string;

@@ -1,15 +1,28 @@
+import { companies } from "@config";
 import { getDb } from "@/db/client";
 import { json, readJson, withAuth } from "@/auth/session";
-import { runScrape } from "@/scrapers/run";
+import type { RoleFilter } from "@/scrapers/role";
+import { runBatch } from "@/scrapers/run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** POST { recentDays } -> scrape all companies and return new candidate jobs. */
+const ROLES: RoleFilter[] = ["all", "tech", "non-tech"];
+
+/**
+ * POST { companyIds, recentDays, role } -> check these companies in order until
+ * 10 have new jobs. For the next 10, send the ids not in the returned results.
+ */
 export const POST = withAuth(async (req) => {
-  const body = (await readJson<{ recentDays?: unknown }>(req, 1024)) ?? {};
-  const days = Number(body.recentDays);
+  const body = await readJson<{ companyIds?: unknown; recentDays?: unknown; role?: unknown }>(req, 64 * 1024);
+  const ids = new Set(Array.isArray(body?.companyIds) ? body.companyIds : []);
+  // Only companies from our own config, in config order.
+  const list = companies.filter((c) => c.active !== false && ids.has(c.id));
+  if (!list.length) return json({ error: "Select at least one company" }, 400);
+
+  const days = Number(body?.recentDays);
   const recentDays = Number.isFinite(days) && days > 0 && days <= 90 ? Math.floor(days) : undefined;
-  return json(await runScrape({ db: await getDb(), recentDays }));
+  const role = ROLES.find((r) => r === body?.role) ?? "all";
+  return json({ results: await runBatch({ db: await getDb(), companies: list, recentDays, role }) });
 });

@@ -1,9 +1,12 @@
+import { isTechRole, matchesRole, type RoleFilter } from "./role";
 import type { Job } from "./types";
 
 export interface Candidate extends Job {
   /** Date used for "recent" check: postedAt, or first time we saw it. */
   effectiveDate: string;
   dateSource: "posted" | "first_seen";
+  /** Tech role (engineering, data, product, design...), decided from the title. */
+  tech: boolean;
   /** Pre-ticked in the UI. */
   selected: boolean;
 }
@@ -21,6 +24,8 @@ export interface SelectOptions {
   now: Date;
   recentDays: number;
   maxJobs: number;
+  /** Only pre-select jobs with this role. Other jobs are still returned. Default "all". */
+  role?: RoleFilter;
   include?: string[];
   exclude?: string[];
   /** Keys (jobKey) already used in a post. */
@@ -47,10 +52,13 @@ export function selectCandidates(jobs: Job[], o: SelectOptions): Candidate[] {
     const effectiveDate = j.postedAt ?? o.firstSeen.get(key) ?? null;
     if (!effectiveDate || new Date(effectiveDate).getTime() < cutoff) continue;
 
-    out.push({ ...j, effectiveDate, dateSource: j.postedAt ? "posted" : "first_seen", selected: false });
+    out.push({ ...j, effectiveDate, dateSource: j.postedAt ? "posted" : "first_seen", tech: isTechRole(j.title), selected: false });
   }
 
   out.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
-  out.forEach((c, i) => (c.selected = i < o.maxJobs));
+  out
+    .filter((c) => matchesRole(c.tech, o.role ?? "all"))
+    .slice(0, o.maxJobs)
+    .forEach((c) => (c.selected = true));
   return out;
 }

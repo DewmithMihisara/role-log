@@ -13,8 +13,10 @@ npm run user:create -- <username>   # first time only
 npm run dev                  # open http://localhost:3000 and sign in
 ```
 
-1. **Generate**: click **Start**. Recent, not-yet-used jobs appear grouped by company, and the top 2 per company are pre-ticked.
-2. Tick or untick jobs. The caption on the right updates live.
+1. **Generate**: pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all ticked by default), then click **Scrape jobs**.
+   It checks companies in order until it finds 10 with recent, not-yet-used jobs. **Load another 10 companies** continues from there.
+2. Each company shows 3 jobs; **Load more roles** shows more. Up to 2 per company are pre-ticked while the caption fits LinkedIn's 3,000 characters.
+   The caption contains the ticked jobs that match the current filters.
 3. Click **Copy & mark as used** to copy the caption and save those jobs, so they never show up again.
 4. **Used jobs**: every job that went into a post, with search and database-level pagination.
 
@@ -44,6 +46,8 @@ npm run dev                  # open http://localhost:3000 and sign in
   The app connects with the database connection string, which is a server-only secret.
 
 ## Add a company
+
+Your own list is in `companies.config.ts` and is checked first. 208 fintech companies are in `companies.fintech.ts`.
 
 Most career pages are hosted on an ATS (Greenhouse, Lever, Ashby, Workable,
 SmartRecruiters, Recruitee) with a public JSON API, so a company is one line of config.

@@ -27,7 +27,11 @@ npm run dev                  # open http://localhost:3000 and sign in
 1. Pick an industry (fintech, edtech, healthtech, AI, climate & energy) and click **Get counts**.
    Every company in that industry is checked live and ranked by its number of open roles.
 2. Use **Top 10 / 20 / 30**, or tick and untick companies yourself (30 at most).
-3. Edit the headline, subtitle and footer if needed, then **Download PNG** (4:5, 2160 x 2700).
+3. Use the arrows beside the image to switch template: **Tiles** (sized by open roles), **Rows** (black and white list
+   with the RoleLog logo) or **Line-up** (festival poster).
+4. Edit the headline, subtitle and footer if needed, then **Download PNG** (4:5, 2160 x 2700).
+
+To add a template, write a draw function in `src/post/templates/` and list it in `src/post/draw.ts`.
 
 This doesn't mark any job as used. Icons come from Google's public favicon service, fetched by the server.
 

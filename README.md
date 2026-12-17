@@ -1,7 +1,7 @@
 # RoleLog Scraper
 
 Collects recently posted jobs from company career pages and builds a ready-to-paste
-caption for the RoleLog LinkedIn page. Runs on **Vercel**, data in **Supabase** (Postgres),
+caption for the RoleLog LinkedIn page, plus "Who's hiring in ..." image posts. Runs on **Vercel**, data in **Supabase** (Postgres),
 behind a username/password login.
 
 ## Run it locally
@@ -13,12 +13,23 @@ npm run user:create -- <username>   # first time only
 npm run dev                  # open http://localhost:3000 and sign in
 ```
 
-1. **Generate**: pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all by default; untick **All companies** to choose from a list), then click **Scrape jobs**.
+### Caption generator
+
+1. Pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all by default; untick **All companies** to choose from a list), then click **Scrape jobs**.
    It checks companies in order until it finds 10 with recent, not-yet-used jobs. **Load another 10 companies** continues from there.
 2. Each company shows 3 jobs; **Load more roles** shows more. Up to 2 per company are pre-ticked while the caption fits LinkedIn's 3,000 characters.
    The caption contains the ticked jobs that match the current filters.
 3. Click **Copy & mark as used** to copy the caption and save those jobs, so they never show up again.
 4. **Used jobs**: every job that went into a post, with search and database-level pagination.
+
+### Post generator
+
+1. Pick an industry (fintech, edtech, healthtech, AI, climate & energy) and click **Get counts**.
+   Every company in that industry is checked live and ranked by its number of open roles.
+2. Use **Top 10 / 20 / 30**, or tick and untick companies yourself (30 at most).
+3. Edit the headline, subtitle and footer if needed, then **Download PNG** (4:5, 2160 x 2700).
+
+This doesn't mark any job as used. Icons come from Google's public favicon service, fetched by the server.
 
 ## Deploy (Supabase + Vercel)
 
@@ -48,6 +59,11 @@ npm run dev                  # open http://localhost:3000 and sign in
 ## Add a company
 
 Your own list is in `companies.config.ts` and is checked first. 208 fintech companies are in `companies.fintech.ts`.
+Both are used by the Caption generator.
+
+The Post generator uses `companies.fintech.ts`, `companies.edtech.ts`, `companies.healthtech.ts`, `companies.ai.ts`,
+`companies.climate.ts`, and companies in `companies.config.ts` that have an `industry`. These need a `domain` (for the icon)
+and a `tag` (the small text on the tile). `color` is optional and overrides the tile color.
 
 Most career pages are hosted on an ATS (Greenhouse, Lever, Ashby, Workable,
 SmartRecruiters, Recruitee) with a public JSON API, so a company is one line of config.

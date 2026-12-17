@@ -149,7 +149,7 @@ export default function GeneratePage() {
 
   return (
     <>
-      <PageHeader icon={Briefcase} color="bg-primary" title="Generate post" />
+      <PageHeader icon={Briefcase} color="bg-primary" title="Caption generator" />
 
       <Toolbar>
         <Button onClick={() => setFilterOpen((o) => !o)} aria-expanded={filterOpen} className="lg:hidden">

@@ -7,6 +7,9 @@ export type AtsType =
   | "recruitee"
   | "custom";
 
+/** Industries of the Post generator. Labels are in src/industries.ts. */
+export type Industry = "fintech" | "edtech" | "healthtech" | "ai" | "climate";
+
 /** One company you want to track. Lives in companies.config.ts. */
 export interface CompanyConfig {
   /** Stable id used in the DB key. Lowercase, no spaces. e.g. "thinking-machines" */
@@ -28,6 +31,16 @@ export interface CompanyConfig {
   maxJobs?: number;
   /** Set false to temporarily skip this company. Default true. */
   active?: boolean;
+
+  // Post generator
+  /** Puts a company from companies.config.ts in this industry. Not needed in the per-industry files. */
+  industry?: Industry;
+  /** Company website, used to find its icon. e.g. "stripe.com" */
+  domain?: string;
+  /** Short line on the tile saying what the company does. e.g. "Payments" */
+  tag?: string;
+  /** Tile color like "#635bff". Default: the main color of the icon. */
+  color?: string;
 }
 
 /** A normalized job, regardless of where it came from. */

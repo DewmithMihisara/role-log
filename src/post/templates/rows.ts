@@ -1,3 +1,4 @@
+import { visibleOnWhite } from "../colors";
 import type { PostContent, PostTile } from "../draw";
 import { drawIcon, Pen, TIGHT } from "../pen";
 import { POST_H, POST_W } from "../settings";
@@ -14,7 +15,7 @@ const ONE_COLUMN = 12;
 /** Part of logo.png that has the mark, without its empty border. */
 const MARK = { x: 186, y: 197, w: 582, h: 590 };
 
-/** Black and white list. The thick part of each line shows the count next to the largest one. */
+/** Black and white list with colored icons. The thick part of each line shows the count next to the largest one. */
 export function drawRows(ctx: CanvasRenderingContext2D, content: PostContent, font: string) {
   const pen = new Pen(ctx, font);
   const right = POST_W - PAD;
@@ -74,7 +75,7 @@ function drawRow(pen: Pen, tile: PostTile, rank: number, share: number, x: numbe
   const iconX = x + (wide ? 48 : 34);
   const iconY = middle - iconSize / 2;
   if (tile.icon) {
-    drawIcon(ctx, tile.icon, iconX, iconY, iconSize, true);
+    drawIcon(ctx, tile.icon, iconX, iconY, iconSize);
   } else {
     // No icon found: the first letter keeps the column complete.
     const letter = tile.name.charAt(0).toUpperCase();
@@ -110,6 +111,7 @@ function drawRow(pen: Pen, tile: PostTile, rank: number, share: number, x: numbe
 
   ctx.fillStyle = LINE;
   ctx.fillRect(x, y + h - 1, w, 1);
-  ctx.fillStyle = BLACK;
-  ctx.fillRect(x, y + h - 3, w * share, 3);
+  // In the color of the icon, so the two belong together. Black for black and white icons.
+  ctx.fillStyle = tile.icon?.color ? visibleOnWhite(tile.icon.color) : BLACK;
+  ctx.fillRect(x, y + h - 4, w * share, 4);
 }

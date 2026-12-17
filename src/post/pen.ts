@@ -48,8 +48,8 @@ export class Pen {
   }
 }
 
-/** Company icon with rounded corners. `gray` takes the color out. */
-export function drawIcon(ctx: CanvasRenderingContext2D, icon: PostIcon, x: number, y: number, size: number, gray = false) {
+/** Company icon with rounded corners. */
+export function drawIcon(ctx: CanvasRenderingContext2D, icon: PostIcon, x: number, y: number, size: number) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, size, size, size * 0.22);
@@ -60,11 +60,5 @@ export function drawIcon(ctx: CanvasRenderingContext2D, icon: PostIcon, x: numbe
   ctx.clip();
   const inset = icon.transparent ? size * 0.12 : 0;
   ctx.drawImage(icon.image, x + inset, y + inset, size - inset * 2, size - inset * 2);
-  if (gray) {
-    // Works everywhere, unlike ctx.filter (missing in Safari).
-    ctx.globalCompositeOperation = "saturation";
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(x, y, size, size);
-  }
   ctx.restore();
 }

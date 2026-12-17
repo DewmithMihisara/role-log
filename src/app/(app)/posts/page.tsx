@@ -8,8 +8,8 @@ import { Button, EmptyState, PageHeader, Toast, Toolbar } from "@/components/ui"
 import { industries } from "@/industries";
 import { api } from "@/lib/api";
 import { fallbackColor } from "@/post/colors";
-import { templates, type PostContent } from "@/post/draw";
-import { loadIcon, loadLogo, type LoadedIcon } from "@/post/icons";
+import { templates, type PostContent, type PostIcon } from "@/post/draw";
+import { loadIcon, loadLogo } from "@/post/icons";
 import { DEFAULT_PICK, MAX_PER_REQUEST, MAX_PICKED } from "@/post/settings";
 import { byCount, subtitleFor } from "@/post/text";
 import type { RoleCount } from "@/scrapers/counts";
@@ -34,7 +34,7 @@ export default function PostsPage() {
   const [result, setResult] = useState<{ at: Date; counts: Counts } | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [icons, setIcons] = useState<Map<string, LoadedIcon | null>>(new Map());
+  const [icons, setIcons] = useState<Map<string, PostIcon | null>>(new Map());
   const [logo, setLogo] = useState<CanvasImageSource | null>(null);
   const [templateIndex, setTemplateIndex] = useState(0);
   const [headline, setHeadline] = useState(industries[0].headline);

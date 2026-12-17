@@ -1,5 +1,4 @@
 import { POST_H, POST_W } from "./settings";
-import { drawLineup } from "./templates/lineup";
 import { drawRows } from "./templates/rows";
 import { drawTiles } from "./templates/tiles";
 
@@ -7,6 +6,8 @@ export interface PostIcon {
   image: CanvasImageSource;
   /** A logo on a see-through background: it gets a white plate to stay visible on any color. */
   transparent: boolean;
+  /** Main color of the icon, or null if it is black and white. */
+  color: string | null;
 }
 
 export interface PostTile {
@@ -32,32 +33,24 @@ export interface PostContent {
   tiles: PostTile[];
 }
 
-export interface PostFonts {
-  /** The app's font. */
-  sans: string;
-  /** Hand-cut display font of the Line-up template. */
-  poster: string;
-}
-
 export interface PostTemplate {
   id: string;
   name: string;
-  draw: (ctx: CanvasRenderingContext2D, content: PostContent, fonts: PostFonts) => void;
+  draw: (ctx: CanvasRenderingContext2D, content: PostContent, font: string) => void;
 }
 
 /** In the order of the arrows next to the preview. */
 export const templates: PostTemplate[] = [
-  { id: "tiles", name: "Tiles", draw: (ctx, content, fonts) => drawTiles(ctx, content, fonts.sans) },
-  { id: "rows", name: "Rows", draw: (ctx, content, fonts) => drawRows(ctx, content, fonts.sans) },
-  { id: "lineup", name: "Line-up", draw: (ctx, content, fonts) => drawLineup(ctx, content, fonts.poster) },
+  { id: "tiles", name: "Tiles", draw: drawTiles },
+  { id: "rows", name: "Rows", draw: drawRows },
 ];
 
 /** Draw the whole post on the canvas. Preview and download both use this. */
-export function drawPost(canvas: HTMLCanvasElement, template: PostTemplate, content: PostContent, fonts: PostFonts, scale: number) {
+export function drawPost(canvas: HTMLCanvasElement, template: PostTemplate, content: PostContent, font: string, scale: number) {
   canvas.width = POST_W * scale;
   canvas.height = POST_H * scale;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
-  template.draw(ctx, content, fonts);
+  template.draw(ctx, content, font);
 }

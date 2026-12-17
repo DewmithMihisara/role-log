@@ -39,7 +39,7 @@ async function fetchIcon(companyId: string): Promise<LoadedIcon | null> {
   return {
     image,
     color: mainColor(data),
-    // Rounded app icons only have a few clear corner pixels; those can fill the plate.
+    // Round or rounded app icons are only clear in the corners; they bring their own background.
     transparent: clear / (size * size) > 0.25,
   };
 }

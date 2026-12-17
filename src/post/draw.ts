@@ -4,7 +4,7 @@ import { POST_H, POST_W } from "./settings";
 
 export interface PostIcon {
   image: CanvasImageSource;
-  /** Has see-through parts, so it gets a margin on its white plate. */
+  /** A logo on a see-through background: it gets a white plate to stay visible on any color. */
   transparent: boolean;
 }
 
@@ -141,7 +141,9 @@ function drawTile(pen: Pen, r: Rect, tile: PostTile, rank: number) {
   const countW = (number: number) => pen.width(count, 600, number, TIGHT.number) + gap;
   let number = Math.min(66 * k, r.h * 0.42);
   while (number > 12 && countW(number) + pen.width(label, 500, labelSize(number)) > inner) number -= 0.5;
-  const base = r.y + r.h - pad;
+  // The comma of "2,625" hangs below the line and needs room.
+  const hang = count.includes(",") ? Math.max(0, number * 0.27 - pad) : 0;
+  const base = r.y + r.h - pad - hang;
   pen.text(count, left - number * 0.03, base, 600, number, ink, { tight: TIGHT.number });
   pen.text(label, left + countW(number), base, 500, labelSize(number), ink);
 
@@ -158,19 +160,36 @@ function drawTile(pen: Pen, r: Rect, tile: PostTile, rank: number) {
   const free = smallY - small - top;
   const iconH = 1.12;
   const textX = tile.icon ? iconH + 0.3 : 0;
-  let name = Math.max(12, Math.min(30 * k, 62, free * 0.8));
-  while (name > 9 && name * textX + pen.width(tile.name, 700, name, TIGHT.name) > inner) name -= 0.5;
+  const nameMax = Math.max(12, Math.min(30 * k, 62, free * 0.8));
+  const nameSize = (lines: string[]) => {
+    let size = lines.length > 1 ? Math.min(nameMax, free / 2.1) : nameMax;
+    while (size > 6 && size * textX + Math.max(...lines.map((l) => pen.width(l, 700, size, TIGHT.name))) > inner) size -= 0.5;
+    return size;
+  };
+  // Long names go on two lines where that makes them clearly larger.
+  let lines = [tile.name];
+  let name = nameSize(lines);
+  const words = tile.name.split(" ");
+  for (let i = 1; i < words.length && name < nameMax * 0.75; i++) {
+    const split = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    if (nameSize(split) > name * 1.2) {
+      lines = split;
+      name = nameSize(split);
+    }
+  }
   if (tile.icon) drawIcon(ctx, tile.icon, left, top, name * iconH);
-  pen.text(tile.name, left + name * textX, top + name * (iconH / 2 + 0.355), 700, name, ink, { tight: TIGHT.name });
+  lines.forEach((l, i) => pen.text(l, left + name * textX, top + name * (iconH / 2 + 0.355 + i * 1.02), 700, name, ink, { tight: TIGHT.name }));
 }
 
 function drawIcon(ctx: CanvasRenderingContext2D, icon: PostIcon, x: number, y: number, size: number) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, size, size, size * 0.22);
+  if (icon.transparent) {
+    ctx.fillStyle = WHITE;
+    ctx.fill();
+  }
   ctx.clip();
-  ctx.fillStyle = WHITE;
-  ctx.fillRect(x, y, size, size);
   const inset = icon.transparent ? size * 0.12 : 0;
   ctx.drawImage(icon.image, x + inset, y + inset, size - inset * 2, size - inset * 2);
   ctx.restore();

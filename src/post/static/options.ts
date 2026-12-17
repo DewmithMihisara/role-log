@@ -1,0 +1,69 @@
+/** Everything here uses the units of the folder picture: 896 x 1120. */
+export const SHEET = { w: 896, h: 1120 };
+
+export interface Background {
+  name: string;
+  color: string;
+  /** Color of "@rolelog" on it. */
+  handle: string;
+}
+
+export const BACKGROUNDS: Background[] = [
+  { name: "Orange", color: "#EE4200", handle: "#FEF8E0" },
+  { name: "Green", color: "#0F553F", handle: "#BDE7DB" },
+  { name: "Dark red", color: "#540604", handle: "#DA6E26" },
+  { name: "Blue", color: "#0164D1", handle: "#FFFFFF" },
+];
+
+/** Ready-made titles, one entry per line. */
+export const TITLES: string[][] = [
+  ["Companies", "You", "Should", "Apply To"],
+  ["Companies", "Opening", "New", "Positions"],
+  ["These", "Startups", "Are", "Hiring"],
+  ["Who’s", "Hiring?", "Here’s", "Your List"],
+];
+
+export const TITLE_MAX = 60;
+export const TAPE_TEXT = "Read the caption";
+export const TAPE_MAX = 30;
+
+export type IconName = "arrow" | "folder" | "bookmark";
+
+/** Room each icon needs, also when it is turned a little. */
+export const ICON_SIZE: Record<IconName, { w: number; h: number }> = {
+  arrow: { w: 64, h: 68 },
+  folder: { w: 92, h: 66 },
+  bookmark: { w: 54, h: 62 },
+};
+
+export interface IconPlace {
+  /** Center. */
+  x: number;
+  y: number;
+  /** Extra turn in degrees. */
+  turn?: number;
+  /** Mirrored, so the arrow points left. */
+  flip?: boolean;
+}
+
+export type IconLayout = Record<IconName, IconPlace>;
+
+export const LAYOUTS: IconLayout[] = [
+  // As in the reference
+  { arrow: { x: 293, y: 469 }, folder: { x: 579, y: 452 }, bookmark: { x: 284, y: 669 } },
+  { arrow: { x: 284, y: 566 }, folder: { x: 610, y: 262, turn: 8 }, bookmark: { x: 640, y: 800, turn: -8 } },
+  { arrow: { x: 612, y: 455, flip: true }, folder: { x: 258, y: 790, turn: -6 }, bookmark: { x: 420, y: 260, turn: -12 } },
+  { arrow: { x: 600, y: 262, flip: true, turn: -6 }, folder: { x: 636, y: 770, turn: 10 }, bookmark: { x: 284, y: 466, turn: -6 } },
+  { arrow: { x: 250, y: 735, turn: 6 }, folder: { x: 292, y: 560, turn: -8 }, bookmark: { x: 628, y: 264, turn: 6 } },
+];
+
+/** A random layout, but never the current one. */
+export function shuffleLayout(current: number, random = Math.random): number {
+  const next = Math.floor(random() * (LAYOUTS.length - 1));
+  return next >= current ? next + 1 : next;
+}
+
+/** Lines that get the first (purple) and the second (background color) highlight. */
+export function highlightLines(count: number): { first: number; second: number | null } {
+  return { first: 0, second: count > 1 ? Math.min(2, count - 1) : null };
+}

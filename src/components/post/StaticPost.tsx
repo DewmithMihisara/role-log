@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { AlertCircle, Check, Download, Loader2, Shuffle } from "lucide-react";
+import { AlertCircle, Download, Loader2, Shuffle } from "lucide-react";
+import { ColorField } from "./ColorField";
 import { PostCanvas } from "./PostCanvas";
 import { Button, Toast, Toolbar } from "@/components/ui";
 import { downloadPng, fileDate } from "@/post/download";
 import { staticText, staticTitle } from "@/post/fonts";
 import { drawStatic, type StaticImages } from "@/post/static/draw";
 import folder from "@/post/static/folder.png";
-import { BACKGROUNDS, LAYOUTS, shuffleLayout, TAPE_MAX, TAPE_TEXT, TITLE_MAX, TITLES } from "@/post/static/options";
+import { DEFAULT_COLOR, LAYOUTS, PRESET_COLORS, shuffleLayout, TAPE_MAX, TAPE_TEXT, TITLE_MAX, TITLES } from "@/post/static/options";
 import tape from "@/post/static/tape.png";
 
 const fonts = () => [`700 40px ${staticTitle}`, `500 40px ${staticText}`];
@@ -24,7 +25,9 @@ const on = (selected: boolean) => (selected ? "border-primary bg-selected font-m
 
 /** Editor for a post with a title on a folder. */
 export function StaticPost() {
-  const [background, setBackground] = useState(BACKGROUNDS[0]);
+  const [background, setBackground] = useState(DEFAULT_COLOR);
+  const [iconColor, setIconColor] = useState(DEFAULT_COLOR);
+  const [highlight, setHighlight] = useState(DEFAULT_COLOR);
   /** Position in TITLES, or null for your own text. */
   const [titleIndex, setTitleIndex] = useState<number | null>(0);
   const [custom, setCustom] = useState("");
@@ -47,21 +50,23 @@ export function StaticPost() {
   const title = titleIndex === null ? custom : TITLES[titleIndex];
   const draw = useCallback(
     (target: HTMLCanvasElement) => {
-      if (images) drawStatic(target, { background, title, layout: LAYOUTS[layout], tape: tapeText }, images, { title: staticTitle, text: staticText });
+      if (images) drawStatic(target, { background, iconColor, highlight, title, layout: LAYOUTS[layout], tape: tapeText }, images, { title: staticTitle, text: staticText });
     },
-    [images, background, title, layout, tapeText],
+    [images, background, iconColor, highlight, title, layout, tapeText],
   );
+
+  const backgroundName = PRESET_COLORS.find((p) => p.color === background)?.name.toLowerCase() ?? background.slice(1).toLowerCase();
 
   async function download() {
     if (!canvas) return;
-    if (!(await downloadPng(canvas, `static-${background.name.toLowerCase().replace(" ", "-")}-${fileDate(new Date())}`)))
+    if (!(await downloadPng(canvas, `static-${backgroundName.replace(" ", "-")}-${fileDate(new Date())}`)))
       setToast({ text: "Couldn't create the image. Try again." });
   }
 
   return (
     <>
       <Toolbar>
-        <span className="px-1 text-muted">Pick a color, title and icon layout.</span>
+        <span className="px-1 text-muted">Pick colors, title and icon layout.</span>
         <Button variant="primary" className="ml-auto" onClick={download} disabled={!canvas || !images || (titleIndex === null && !custom.trim())}>
           <Download className="size-4" /> Download PNG
         </Button>
@@ -72,23 +77,7 @@ export function StaticPost() {
           aria-label="Editor"
           className="w-72 shrink-0 space-y-5 overflow-auto border-r border-line p-3 max-lg:w-full max-lg:overflow-visible max-lg:border-r-0 max-lg:border-b"
         >
-          <Group label="Background">
-            <div className="flex gap-2">
-              {BACKGROUNDS.map((b) => (
-                <button
-                  key={b.color}
-                  onClick={() => setBackground(b)}
-                  aria-label={b.name}
-                  aria-pressed={b === background}
-                  title={`${b.name} ${b.color}`}
-                  style={{ backgroundColor: b.color, color: b.handle }}
-                  className={`grid h-10 flex-1 place-items-center rounded-md ${b === background ? "ring-2 ring-primary ring-offset-2" : ""}`}
-                >
-                  {b === background && <Check className="size-4" strokeWidth={3} />}
-                </button>
-              ))}
-            </div>
-          </Group>
+          <ColorField label="Background" value={background} onChange={setBackground} />
 
           <Group label="Title">
             <div className="space-y-1">
@@ -132,6 +121,10 @@ export function StaticPost() {
             </div>
           </Group>
 
+          <ColorField label="Bottom highlight" value={highlight} onChange={setHighlight} />
+
+          <ColorField label="Icon color" value={iconColor} onChange={setIconColor} />
+
           <Group label="Icon layout">
             <div className="flex gap-1">
               {LAYOUTS.map((_, i) => (
@@ -163,7 +156,7 @@ export function StaticPost() {
               <PostCanvas
                 draw={draw}
                 fonts={fonts}
-                label={`${typeof title === "string" ? title : title.join(" ")}, on a folder with a ${background.name.toLowerCase()} background`}
+                label={`${typeof title === "string" ? title : title.join(" ")}, on a folder with a ${backgroundName} background`}
                 onDrawn={setCanvas}
               />
             ) : failed ? (

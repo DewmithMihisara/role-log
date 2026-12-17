@@ -2,7 +2,7 @@ import { contrast, mix, WHITE } from "../colors";
 import { Pen } from "../pen";
 import { EXPORT_SCALE, POST_H, POST_W } from "../settings";
 import { CAP_HEIGHT, fitCustom, fitLines, TAPE, type TitleFit, type TitleLine } from "./layout";
-import { highlightLines, SHEET, type Background, type IconLayout, type IconPlace } from "./options";
+import { handleOn, highlightLines, markOn, SHEET, type IconLayout, type IconPlace } from "./options";
 
 const INK = "#2f2e2c";
 const PAPER = "#eeebe6";
@@ -12,7 +12,11 @@ const TAPE_INK = "#6a5750";
 const TAPE_AT = { x: 325, y: 745 };
 
 export interface StaticContent {
-  background: Background;
+  background: string;
+  /** Arrow and small folder. The bookmark is always purple. */
+  iconColor: string;
+  /** Second highlight. The first one is always purple. */
+  highlight: string;
   /** Lines of a ready-made title, or your own text. */
   title: string[] | string;
   layout: IconLayout;
@@ -45,12 +49,11 @@ export function drawStatic(canvas: HTMLCanvasElement, content: StaticContent, im
   // Everything below uses the units of the folder picture.
   ctx.scale(canvas.width / SHEET.w, canvas.height / SHEET.h);
   ctx.imageSmoothingQuality = "high";
-  const { background } = content;
 
-  drawGrid(ctx, background.color);
+  drawGrid(ctx, content.background);
   const text = new Pen(ctx, fonts.text);
   const handle = "@rolelog";
-  text.text(handle, (SHEET.w - text.width(handle, 500, 37, 0)) / 2, 126, 500, 37, background.handle, { tight: 0 });
+  text.text(handle, (SHEET.w - text.width(handle, 500, 37, 0)) / 2, 126, 500, 37, handleOn(content.background), { tight: 0 });
   ctx.drawImage(images.folder, 0, 0, SHEET.w, SHEET.h);
 
   const title = new Pen(ctx, fonts.title);
@@ -60,11 +63,11 @@ export function drawStatic(canvas: HTMLCanvasElement, content: StaticContent, im
   // The last letter has no letter spacing after it.
   const measure = (t: string) => title.width(t, 700, size, TITLE_TIGHT) - size * TITLE_TIGHT;
   const fit = typeof content.title === "string" ? fitCustom(content.title, content.layout, measure) : fitLines(content.title, content.layout, measure);
-  if (fit) drawTitle(title, fit, size, background.color);
+  if (fit) drawTitle(title, fit, size, content.highlight);
 
   const icons = fit?.icons ?? content.layout;
-  at(ctx, icons.arrow, 0, () => drawArrow(ctx, background.color));
-  at(ctx, icons.folder, 0, () => drawFolder(ctx, background.color));
+  at(ctx, icons.arrow, 0, () => drawArrow(ctx, content.iconColor));
+  at(ctx, icons.folder, 0, () => drawFolder(ctx, content.iconColor));
   at(ctx, icons.bookmark, 25, () => drawBookmark(ctx));
 
   if (content.tape.trim()) drawTape(text, images.tape, content.tape.trim());
@@ -75,7 +78,7 @@ const TITLE_TIGHT = -0.05;
 function drawGrid(ctx: CanvasRenderingContext2D, color: string) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, SHEET.w, SHEET.h);
-  ctx.fillStyle = mix(WHITE, color, 0.15);
+  ctx.fillStyle = mix(markOn(color), color, 0.15);
   const step = 45.4;
   for (let x = 44; x < SHEET.w; x += step) ctx.fillRect(x, 0, 1.8, SHEET.h);
   for (let y = 44; y < SHEET.h; y += step) ctx.fillRect(0, y, SHEET.w, 1.8);

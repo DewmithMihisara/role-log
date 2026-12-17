@@ -1,19 +1,29 @@
+import { contrast, INK, WHITE } from "../colors";
+
 /** Everything here uses the units of the folder picture: 896 x 1120. */
 export const SHEET = { w: 896, h: 1120 };
 
-export interface Background {
-  name: string;
-  color: string;
-  /** Color of "@rolelog" on it. */
-  handle: string;
-}
-
-export const BACKGROUNDS: Background[] = [
+/** Ready-made colors, with the color of "@rolelog" when used as background. */
+export const PRESET_COLORS = [
   { name: "Orange", color: "#EE4200", handle: "#FEF8E0" },
   { name: "Green", color: "#0F553F", handle: "#BDE7DB" },
   { name: "Dark red", color: "#540604", handle: "#DA6E26" },
   { name: "Blue", color: "#0164D1", handle: "#FFFFFF" },
 ];
+
+export const DEFAULT_COLOR = "#EE4200";
+
+/** White, or black on colors too light for white. */
+export const markOn = (color: string) => (contrast(color, WHITE) >= 2.5 ? WHITE : INK);
+
+export const handleOn = (background: string) => PRESET_COLORS.find((p) => p.color === background)?.handle ?? markOn(background);
+
+/** "ee4200", "#ee4200" or "#e40" as "#EE4200". Null if it isn't a color. */
+export function parseHex(text: string): string | null {
+  const hex = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(text.trim())?.[1];
+  if (!hex) return null;
+  return `#${hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex}`.toUpperCase();
+}
 
 /** Ready-made titles, one entry per line. */
 export const TITLES: string[][] = [
@@ -63,7 +73,7 @@ export function shuffleLayout(current: number, random = Math.random): number {
   return next >= current ? next + 1 : next;
 }
 
-/** Lines that get the first (purple) and the second (background color) highlight. */
+/** Lines that get the first (purple) and the second (chosen color) highlight. */
 export function highlightLines(count: number): { first: number; second: number | null } {
   return { first: 0, second: count > 1 ? Math.min(2, count - 1) : null };
 }

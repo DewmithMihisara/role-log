@@ -37,8 +37,8 @@ Makes 4:5 images for social media. Switch between the two types at the top right
 
 To add a metrics template, write a draw function in `src/post/templates/` and list it in `src/post/draw.ts`.
 
-**Static post**: a short title on a folder. Choose the background, a ready-made or custom title, one of 5 icon layouts
-(or **Shuffle**) and the tape text (empty = no tape), then **Download PNG**. Colors, titles and layouts are in
+**Static post**: a short title on a folder. Choose the background, bottom highlight and icon colors (4 ready-made, or
+any other), a ready-made or custom title, one of 5 icon layouts (or **Shuffle**) and the tape text (empty = no tape), then **Download PNG**. Colors, titles and layouts are in
 `src/post/static/options.ts`; the pictures are next to it.
 
 This doesn't mark any job as used. Icons come from Google's public favicon service, fetched by the server.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contrast } from "@/post/colors";
 import { highlightFill } from "@/post/static/draw";
 import { BINDER_CLIP, fitCustom, fitLines, FOLDER, iconBox, overlaps, PAPER_CLIP, TAPE, type TitleFit } from "@/post/static/layout";
-import { BACKGROUNDS, highlightLines, LAYOUTS, shuffleLayout, TITLES, type IconLayout, type IconName } from "@/post/static/options";
+import { DEFAULT_COLOR, handleOn, highlightLines, LAYOUTS, markOn, parseHex, PRESET_COLORS, shuffleLayout, TITLES, type IconLayout, type IconName } from "@/post/static/options";
 
 /** Close to Antonio Bold at scale 1. */
 const measure = (t: string) => t.length * 38;
@@ -26,7 +26,7 @@ function expectTidy(fit: TitleFit) {
 
 describe("static post", () => {
   it("pairs each background with its @rolelog color", () => {
-    expect(Object.fromEntries(BACKGROUNDS.map((b) => [b.color, b.handle]))).toEqual({
+    expect(Object.fromEntries(PRESET_COLORS.map((p) => [p.color, handleOn(p.color)]))).toEqual({
       "#0F553F": "#BDE7DB",
       "#540604": "#DA6E26",
       "#EE4200": "#FEF8E0",
@@ -35,7 +35,17 @@ describe("static post", () => {
   });
 
   it("keeps the title readable on every highlight", () => {
-    for (const b of BACKGROUNDS) expect(contrast(highlightFill(b.color), "#2f2e2c")).toBeGreaterThanOrEqual(5);
+    for (const color of [...PRESET_COLORS.map((p) => p.color), "#000000", "#FFFFFF", "#FFD028"])
+      expect(contrast(highlightFill(color), "#2f2e2c")).toBeGreaterThanOrEqual(5);
+  });
+
+  it("starts with orange, and reads typed color codes", () => {
+    expect(DEFAULT_COLOR).toBe("#EE4200");
+    expect(["ee4200", "#Ee4200", " #e40 ", "#ee42", "red", ""].map(parseHex)).toEqual(["#EE4200", "#EE4200", "#EE4400", null, null, null]);
+  });
+
+  it("keeps @rolelog readable on a custom background", () => {
+    for (const color of ["#FFFFFF", "#FFD028", "#000000", "#808080", "#C9B6F7"]) expect(contrast(markOn(color), color)).toBeGreaterThanOrEqual(2.5);
   });
 
   it("highlights the first line and the third, or the last one of a short title", () => {

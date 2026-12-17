@@ -24,6 +24,10 @@ npm run dev                  # open http://localhost:3000 and sign in
 
 ### Post generator
 
+Makes 4:5 images for social media. Switch between the two types at the top right.
+
+**Metrics post**: open roles per company.
+
 1. Pick an industry (fintech, edtech, healthtech, AI, climate & energy) and click **Get counts**.
    Every company in that industry is checked live and ranked by its number of open roles.
 2. Use **Top 10 / 20 / 30**, or tick and untick companies yourself (30 at most).
@@ -31,7 +35,11 @@ npm run dev                  # open http://localhost:3000 and sign in
    list with the RoleLog logo; icons and lines in each company's color) or **Cards** (report with the top 6 in large cards).
 4. Edit the headline, subtitle and footer if needed, then **Download PNG** (4:5, 2160 x 2700).
 
-To add a template, write a draw function in `src/post/templates/` and list it in `src/post/draw.ts`.
+To add a metrics template, write a draw function in `src/post/templates/` and list it in `src/post/draw.ts`.
+
+**Static post**: a short title on a folder. Choose the background, a ready-made or custom title, one of 5 icon layouts
+(or **Shuffle**) and the tape text (empty = no tape), then **Download PNG**. Colors, titles and layouts are in
+`src/post/static/options.ts`; the pictures are next to it.
 
 This doesn't mark any job as used. Icons come from Google's public favicon service, fetched by the server.
 

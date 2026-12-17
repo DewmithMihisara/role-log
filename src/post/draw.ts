@@ -1,4 +1,5 @@
 import { POST_H, POST_W } from "./settings";
+import { drawCards } from "./templates/cards";
 import { drawRows } from "./templates/rows";
 import { drawTiles } from "./templates/tiles";
 
@@ -26,6 +27,8 @@ export interface PostContent {
   date: string;
   /** "From 204 companies" */
   source: string;
+  /** "12,345 across 210 companies": every company checked, not only the ones in the post. */
+  total: string;
   footer: string;
   /** The RoleLog logo, once loaded. */
   logo: CanvasImageSource | null;
@@ -33,24 +36,32 @@ export interface PostContent {
   tiles: PostTile[];
 }
 
+export interface PostFonts {
+  /** The app's font. */
+  app: string;
+  cardSans: string;
+  cardSerif: string;
+}
+
 export interface PostTemplate {
   id: string;
   name: string;
-  draw: (ctx: CanvasRenderingContext2D, content: PostContent, font: string) => void;
+  draw: (ctx: CanvasRenderingContext2D, content: PostContent, fonts: PostFonts) => void;
 }
 
 /** In the order of the arrows next to the preview. */
 export const templates: PostTemplate[] = [
-  { id: "tiles", name: "Tiles", draw: drawTiles },
-  { id: "rows", name: "Rows", draw: drawRows },
+  { id: "tiles", name: "Tiles", draw: (ctx, content, fonts) => drawTiles(ctx, content, fonts.app) },
+  { id: "rows", name: "Rows", draw: (ctx, content, fonts) => drawRows(ctx, content, fonts.app) },
+  { id: "cards", name: "Cards", draw: drawCards },
 ];
 
 /** Draw the whole post on the canvas. Preview and download both use this. */
-export function drawPost(canvas: HTMLCanvasElement, template: PostTemplate, content: PostContent, font: string, scale: number) {
+export function drawPost(canvas: HTMLCanvasElement, template: PostTemplate, content: PostContent, fonts: PostFonts, scale: number) {
   canvas.width = POST_W * scale;
   canvas.height = POST_H * scale;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
-  template.draw(ctx, content, font);
+  template.draw(ctx, content, fonts);
 }

@@ -27,8 +27,8 @@ npm run dev                  # open http://localhost:3000 and sign in
 1. Pick an industry (fintech, edtech, healthtech, AI, climate & energy) and click **Get counts**.
    Every company in that industry is checked live and ranked by its number of open roles.
 2. Use **Top 10 / 20 / 30**, or tick and untick companies yourself (30 at most).
-3. Use the arrows beside the image to switch template: **Tiles** (sized by open roles) or **Rows** (black and white
-   list with the RoleLog logo; icons and lines in each company's color).
+3. Use the arrows beside the image to switch template: **Tiles** (sized by open roles), **Rows** (black and white
+   list with the RoleLog logo; icons and lines in each company's color) or **Cards** (report with the top 6 in large cards).
 4. Edit the headline, subtitle and footer if needed, then **Download PNG** (4:5, 2160 x 2700).
 
 To add a template, write a draw function in `src/post/templates/` and list it in `src/post/draw.ts`.

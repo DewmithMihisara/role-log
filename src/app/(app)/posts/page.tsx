@@ -77,6 +77,7 @@ export default function PostsPage() {
       subtitle: subtitle ?? autoSubtitle,
       date: result?.at.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) ?? "",
       source: `From ${checked.length} companies`,
+      total: `${checked.reduce((a, c) => a + c.count, 0).toLocaleString("en-US")} across ${checked.length} companies`.toUpperCase(),
       footer,
       logo,
       tiles: checked

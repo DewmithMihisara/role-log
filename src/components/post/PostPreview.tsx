@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { drawPost, type PostContent, type PostTemplate } from "@/post/draw";
+import { cardSans, cardSerif } from "@/post/fonts";
 import { EXPORT_SCALE, POST_H, POST_W } from "@/post/settings";
 
 interface Props {
@@ -17,13 +18,16 @@ export function PostPreview({ template, content, onDrawn }: Props) {
 
   useEffect(() => {
     let stale = false;
-    const font = getComputedStyle(document.body).fontFamily;
+    const fonts = { app: getComputedStyle(document.body).fontFamily, cardSans, cardSerif };
     // The canvas doesn't wait for web fonts by itself.
-    Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(`${w} 40px ${font}`)))
+    Promise.all([
+      ...[fonts.app, cardSans].flatMap((f) => [400, 500, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`))),
+      document.fonts.load(`400 40px ${cardSerif}`),
+    ])
       .catch(() => {})
       .then(() => {
         if (stale || !ref.current) return;
-        drawPost(ref.current, template, content, font, EXPORT_SCALE);
+        drawPost(ref.current, template, content, fonts, EXPORT_SCALE);
         onDrawn(ref.current);
       });
     return () => {

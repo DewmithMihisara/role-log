@@ -1,6 +1,6 @@
 import { visibleOnWhite } from "../colors";
 import type { PostContent, PostTile } from "../draw";
-import { drawIcon, Pen, TIGHT } from "../pen";
+import { drawIcon, drawMark, Pen, TIGHT } from "../pen";
 import { POST_H, POST_W } from "../settings";
 
 const BLACK = "#141414";
@@ -12,8 +12,6 @@ const PAD = 64;
 const COLUMN_GAP = 56;
 /** More companies than this go in two columns, so the text stays large enough on a phone. */
 const ONE_COLUMN = 12;
-/** Part of logo.png that has the mark, without its empty border. */
-const MARK = { x: 186, y: 197, w: 582, h: 590 };
 
 /** Black and white list with colored icons. The thick part of each line shows the count next to the largest one. */
 export function drawRows(ctx: CanvasRenderingContext2D, content: PostContent, font: string) {
@@ -24,12 +22,7 @@ export function drawRows(ctx: CanvasRenderingContext2D, content: PostContent, fo
 
   // Logo + name, date
   const markH = 44;
-  const markW = (markH * MARK.w) / MARK.h;
-  let brandX = PAD;
-  if (content.logo) {
-    ctx.drawImage(content.logo, MARK.x, MARK.y, MARK.w, MARK.h, PAD, PAD - 4, markW, markH);
-    brandX += markW + 14;
-  }
+  const brandX = PAD + (content.logo ? drawMark(ctx, content.logo, PAD, PAD - 4, markH) + 14 : 0);
   const brandY = PAD + markH - 7;
   pen.text("RoleLog", brandX, brandY, 700, 40, BLACK, { tight: TIGHT.headline });
   pen.text(content.date, right, brandY, 500, 24, BLACK, { right: true });

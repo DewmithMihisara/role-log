@@ -74,6 +74,12 @@ export function visibleOnWhite(hex: string): string {
   return color;
 }
 
+/** `share` of the first color in the second one, 0 to 1. */
+export function mix(a: string, b: string, share: number): string {
+  const q = parse(b);
+  return toHex(parse(a).map((v, i) => v * share + q[i] * (1 - share)));
+}
+
 /** Too alike to tell two neighbouring tiles apart. */
 export function alike(a: string, b: string): boolean {
   const q = parse(b);

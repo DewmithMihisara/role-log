@@ -48,6 +48,20 @@ export class Pen {
   }
 }
 
+/** Part of logo.png that has the mark, without its empty border. */
+const MARK = { x: 186, y: 197, w: 582, h: 590 };
+
+/** The RoleLog mark. Returns its width. */
+export function drawMark(ctx: CanvasRenderingContext2D, logo: CanvasImageSource, x: number, y: number, height: number): number {
+  const width = (height * MARK.w) / MARK.h;
+  ctx.save();
+  // The file has a white background; this keeps only the black.
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(logo, MARK.x, MARK.y, MARK.w, MARK.h, x, y, width, height);
+  ctx.restore();
+  return width;
+}
+
 /** Company icon with rounded corners. */
 export function drawIcon(ctx: CanvasRenderingContext2D, icon: PostIcon, x: number, y: number, size: number) {
   ctx.save();

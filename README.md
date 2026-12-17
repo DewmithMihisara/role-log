@@ -13,7 +13,7 @@ npm run user:create -- <username>   # first time only
 npm run dev                  # open http://localhost:3000 and sign in
 ```
 
-1. **Generate**: pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all ticked by default), then click **Scrape jobs**.
+1. **Generate**: pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all by default; untick **All companies** to choose from a list), then click **Scrape jobs**.
    It checks companies in order until it finds 10 with recent, not-yet-used jobs. **Load another 10 companies** continues from there.
 2. Each company shows 3 jobs; **Load more roles** shows more. Up to 2 per company are pre-ticked while the caption fits LinkedIn's 3,000 characters.
    The caption contains the ticked jobs that match the current filters.

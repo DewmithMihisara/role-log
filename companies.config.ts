@@ -1,9 +1,11 @@
+import { fintechCompanies } from "./companies.fintech";
 import type { CompanyConfig } from "./src/scrapers/types";
 
 /**
  * ============================================================
  *  COMPANIES — add one line per company.
  *  Find the ats + slug with:  npm run detect -- <careers url>
+ *  Checked in this order. Fintech companies are in companies.fintech.ts.
  * ============================================================
  */
 export const companies: CompanyConfig[] = [
@@ -38,6 +40,7 @@ export const companies: CompanyConfig[] = [
   { id: "ashby", name: "Ashby", careersUrl: "https://jobs.ashbyhq.com/Ashby", ats: "ashby", slug: "Ashby" },
   { id: "vast", name: "Vast", careersUrl: "https://www.vastspace.com/careers#openings", ats: "greenhouse", slug: "vast" },
   { id: "lila-sciences", name: "Lila Sciences", careersUrl: "https://job-boards.greenhouse.io/lilasciences", ats: "greenhouse", slug: "lilasciences" },
+  ...fintechCompanies,
 ];
 
 /**
@@ -53,7 +56,11 @@ export const settings = {
   /** Add "(salary)" after the title when the ATS publishes it. */
   showSalary: true,
   /** How many companies are scraped at the same time. */
-  concurrency: 5,
+  concurrency: 10,
+  /** "Scrape jobs" and "Load another" stop after finding this many companies with jobs. */
+  companiesPerLoad: 10,
+  /** Jobs shown per company before "Load more roles". */
+  jobsPerSection: 3,
 
   /** Caption first line. `n` = number of companies in the post. */
   header: (n: number) => `${n >= 10 ? `${Math.floor(n / 5) * 5}+` : n} Companies Hiring Across Multiple Roles`,

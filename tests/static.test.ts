@@ -61,7 +61,7 @@ describe("static post", () => {
     for (const title of TITLES) {
       const fit = fitLines(title, layout, measure);
       expectTidy(fit);
-      expect(fit.scale).toBeGreaterThan(0.75);
+      expect(fit.scale).toBeGreaterThan(0.9);
     }
     for (const text of ["Hi", "We are hiring", "One\nTwo\nThree\nFour\nFive\nSix", "Supercalifragilisticexpialidocious", "Remote jobs at companies that answer every single applicant"])
       expectTidy(fitCustom(text, layout, measure)!);

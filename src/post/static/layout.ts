@@ -14,7 +14,7 @@ export const BINDER_CLIP: Box = { x: 652, y: 500, w: 124, h: 110 };
 export const TAPE: Box = { x: 331, y: 750, w: 254, h: 84 };
 
 /** Part of the folder for the title. */
-const TITLE = { center: 443, top: 318, bottom: 728 };
+const TITLE = { center: 443, top: 322, bottom: 709 };
 /** Measures at scale 1, taken from the reference. */
 export const CAP_HEIGHT = 75;
 const LINE_STEP = 99;
@@ -56,23 +56,34 @@ function boxOf(line: TitleLine, scale: number): Box {
   };
 }
 
-/** Move icons sideways, away from the title, until they are clear. Null if one can't get clear. */
+/** How far an icon may move from its place in the layout. */
+const REACH = 160;
+/** Moves to try, nearest first. */
+const MOVES = Array.from({ length: 41 * 41 }, (_, i) => ({ x: ((i % 41) - 20) * 8, y: (Math.floor(i / 41) - 20) * 8 }))
+  .map((m) => ({ ...m, far: Math.hypot(m.x, m.y) }))
+  .filter((m) => m.far <= REACH)
+  .sort((a, b) => a.far - b.far);
+
+const inside = (a: Box, b: Box) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+
+/** Move icons that are in the way to the nearest free spot. Null if one has none. */
 function placeIcons(icons: IconLayout, title: Box[]): IconLayout | null {
   const placed = { ...icons };
+  const taken = [...title, PAPER_CLIP, BINDER_CLIP, TAPE];
   for (const name of Object.keys(icons) as IconName[]) {
-    const place = { ...icons[name] };
-    const out = place.x < TITLE.center ? -1 : 1;
-    while (title.some((t) => overlaps(iconBox(name, place), t, GAP))) {
-      place.x += out;
-      const box = iconBox(name, place);
-      if (box.x < FOLDER.x || box.x + box.w > FOLDER.x + FOLDER.w || overlaps(box, BINDER_CLIP, 2)) return null;
-    }
-    placed[name] = place;
+    const at = (m: { x: number; y: number }) => ({ ...icons[name], x: icons[name].x + m.x, y: icons[name].y + m.y });
+    const move = MOVES.find((m) => {
+      const box = iconBox(name, at(m));
+      return inside(box, FOLDER) && !taken.some((t) => overlaps(box, t, GAP));
+    });
+    if (!move) return null;
+    placed[name] = at(move);
+    taken.push(iconBox(name, placed[name]));
   }
   return placed;
 }
 
-/** Largest title that fits on the folder next to the icons. `measure` gives the text width at scale 1. */
+/** Largest title that fits on the folder. Icons make room for it. `measure` gives the text width at scale 1. */
 export function fitLines(texts: string[], layout: IconLayout, measure: (text: string) => number): TitleFit {
   const widths = texts.map(measure);
   const widest = Math.max(...widths);

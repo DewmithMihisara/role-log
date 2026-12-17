@@ -57,7 +57,8 @@ export function drawStatic(canvas: HTMLCanvasElement, content: StaticContent, im
   // Font size at which capital letters are as high as in the reference.
   title.width("H", 700, 100, 0);
   const size = (CAP_HEIGHT * 100) / ctx.measureText("H").actualBoundingBoxAscent;
-  const measure = (t: string) => title.width(t, 700, size, TITLE_TIGHT);
+  // The last letter has no letter spacing after it.
+  const measure = (t: string) => title.width(t, 700, size, TITLE_TIGHT) - size * TITLE_TIGHT;
   const fit = typeof content.title === "string" ? fitCustom(content.title, content.layout, measure) : fitLines(content.title, content.layout, measure);
   if (fit) drawTitle(title, fit, size, background.color);
 
@@ -69,7 +70,7 @@ export function drawStatic(canvas: HTMLCanvasElement, content: StaticContent, im
   if (content.tape.trim()) drawTape(text, images.tape, content.tape.trim());
 }
 
-const TITLE_TIGHT = -0.02;
+const TITLE_TIGHT = -0.05;
 
 function drawGrid(ctx: CanvasRenderingContext2D, color: string) {
   ctx.fillStyle = color;

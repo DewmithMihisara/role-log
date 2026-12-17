@@ -1,49 +1,35 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
+import { PostCanvas } from "./PostCanvas";
 import { drawPost, type PostContent, type PostTemplate } from "@/post/draw";
 import { cardSans, cardSerif } from "@/post/fonts";
-import { EXPORT_SCALE, POST_H, POST_W } from "@/post/settings";
+import { EXPORT_SCALE } from "@/post/settings";
+
+const appFont = () => getComputedStyle(document.body).fontFamily;
+const fonts = () => [
+  ...[appFont(), cardSans].flatMap((f) => [400, 500, 600, 700].map((w) => `${w} 40px ${f}`)),
+  `400 40px ${cardSerif}`,
+];
 
 interface Props {
   template: PostTemplate;
   content: PostContent;
-  /** Gets the canvas once it shows `content`, and null while it doesn't. */
   onDrawn: (canvas: HTMLCanvasElement | null) => void;
 }
 
-/** The post itself, drawn at full export size and scaled down to fit the screen. */
+/** A metrics post in the chosen template. */
 export function PostPreview({ template, content, onDrawn }: Props) {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    let stale = false;
-    const fonts = { app: getComputedStyle(document.body).fontFamily, cardSans, cardSerif };
-    // The canvas doesn't wait for web fonts by itself.
-    Promise.all([
-      ...[fonts.app, cardSans].flatMap((f) => [400, 500, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`))),
-      document.fonts.load(`400 40px ${cardSerif}`),
-    ])
-      .catch(() => {})
-      .then(() => {
-        if (stale || !ref.current) return;
-        drawPost(ref.current, template, content, fonts, EXPORT_SCALE);
-        onDrawn(ref.current);
-      });
-    return () => {
-      stale = true;
-      onDrawn(null);
-    };
-  }, [template, content, onDrawn]);
-
+  const draw = useCallback(
+    (canvas: HTMLCanvasElement) => drawPost(canvas, template, content, { app: appFont(), cardSans, cardSerif }, EXPORT_SCALE),
+    [template, content],
+  );
   return (
-    <canvas
-      ref={ref}
-      width={POST_W}
-      height={POST_H}
-      role="img"
-      aria-label={`${content.headline}: ${content.tiles.map((t) => `${t.name} ${t.count}`).join(", ")}`}
-      className="block h-auto w-full min-w-0 rounded-md border border-line shadow-sm"
+    <PostCanvas
+      draw={draw}
+      fonts={fonts}
+      label={`${content.headline}: ${content.tiles.map((t) => `${t.name} ${t.count}`).join(", ")}`}
+      onDrawn={onDrawn}
     />
   );
 }

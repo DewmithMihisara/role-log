@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { industries, postCompanies } from "@/industries";
-import { contrast, fallbackColor, mainColor, textOn } from "@/post/colors";
+import { contrast, fallbackColor, mainColor, textOn, visibleOnWhite } from "@/post/colors";
 import { layoutPost, type Rect } from "@/post/layout";
 import { POST_H, POST_W } from "@/post/settings";
 import { subtitleFor } from "@/post/text";
@@ -47,6 +47,17 @@ describe("colors", () => {
     expect(textOn("#f0b90b")).toBe("#0b0b0c");
     expect(textOn("#0052ff")).toBe("#ffffff");
     for (const { id } of postCompanies.values()) expect(contrast(fallbackColor(id), textOn(fallbackColor(id)))).toBeGreaterThan(4.5);
+  });
+
+  it("darkens only colors that are too pale for a line on white", () => {
+    expect(visibleOnWhite("#1f6bff")).toBe("#1f6bff");
+    for (const pale of ["#ffffff", "#e8f222", "#9fe870"]) expect(contrast(visibleOnWhite(pale), "#ffffff")).toBeGreaterThanOrEqual(1.7);
+  });
+
+  it("finds dark colors, but not in near-black icons", () => {
+    const solid = (r: number, g: number, b: number) => new Uint8ClampedArray(Array.from({ length: 50 }, () => [r, g, b, 255]).flat());
+    expect(mainColor(solid(28, 74, 38))).toBe("#1c4a26");
+    expect(mainColor(solid(20, 20, 24))).toBeNull();
   });
 
   it("finds the main color of an icon and ignores black, white and clear pixels", () => {

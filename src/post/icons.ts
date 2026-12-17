@@ -2,15 +2,17 @@ import { api } from "@/lib/api";
 import { mainColor } from "./colors";
 import type { PostIcon } from "./draw";
 
-export interface LoadedIcon extends PostIcon {
-  /** Main color of the icon, or null if it is black and white. */
-  color: string | null;
+/** The RoleLog logo: black on a see-through or white background. */
+export async function loadLogo(): Promise<ImageBitmap> {
+  const res = await fetch("/logo.png");
+  if (!res.ok) throw new Error(`Logo failed (${res.status})`);
+  return createImageBitmap(await res.blob());
 }
 
-const cache = new Map<string, Promise<LoadedIcon | null>>();
+const cache = new Map<string, Promise<PostIcon | null>>();
 
 /** Load a company's icon once. Null if it has none; failed requests are tried again next time. */
-export function loadIcon(companyId: string): Promise<LoadedIcon | null> {
+export function loadIcon(companyId: string): Promise<PostIcon | null> {
   let icon = cache.get(companyId);
   if (!icon) {
     icon = fetchIcon(companyId).catch(() => {
@@ -22,7 +24,7 @@ export function loadIcon(companyId: string): Promise<LoadedIcon | null> {
   return icon;
 }
 
-async function fetchIcon(companyId: string): Promise<LoadedIcon | null> {
+async function fetchIcon(companyId: string): Promise<PostIcon | null> {
   const res = await api(`/api/logo?id=${encodeURIComponent(companyId)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Icon failed (${res.status})`);

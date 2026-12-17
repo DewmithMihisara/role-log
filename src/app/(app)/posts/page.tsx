@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, Download, LayoutDashboard, Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Download, LayoutDashboard, Loader2, RefreshCw, type LucideIcon } from "lucide-react";
 import { CompanyPicker } from "@/components/post/CompanyPicker";
 import { PostPreview } from "@/components/post/PostPreview";
 import { Button, EmptyState, PageHeader, Toast, Toolbar } from "@/components/ui";
 import { industries } from "@/industries";
 import { api } from "@/lib/api";
 import { fallbackColor } from "@/post/colors";
-import type { PostContent } from "@/post/draw";
-import { loadIcon, type LoadedIcon } from "@/post/icons";
+import { templates, type PostContent, type PostIcon } from "@/post/draw";
+import { loadIcon, loadLogo } from "@/post/icons";
 import { DEFAULT_PICK, MAX_PER_REQUEST, MAX_PICKED } from "@/post/settings";
 import { byCount, subtitleFor } from "@/post/text";
 import type { RoleCount } from "@/scrapers/counts";
@@ -34,7 +34,9 @@ export default function PostsPage() {
   const [result, setResult] = useState<{ at: Date; counts: Counts } | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [icons, setIcons] = useState<Map<string, LoadedIcon | null>>(new Map());
+  const [icons, setIcons] = useState<Map<string, PostIcon | null>>(new Map());
+  const [logo, setLogo] = useState<CanvasImageSource | null>(null);
+  const [templateIndex, setTemplateIndex] = useState(0);
   const [headline, setHeadline] = useState(industries[0].headline);
   /** Null = written automatically. */
   const [subtitle, setSubtitle] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export default function PostsPage() {
   const [toast, setToast] = useState<{ text: string } | null>(null);
 
   const industry = industries.find((i) => i.id === industryId)!;
+  const template = templates[templateIndex];
   const loading = progress !== null;
 
   const checked = useMemo(
@@ -60,6 +63,8 @@ export default function PostsPage() {
   const failed = industry.companies.filter((c) => result?.counts.get(c.id) === null);
   const autoSubtitle = picked.size ? subtitleFor(checked, picked) : "";
 
+  useEffect(() => void loadLogo().then(setLogo, () => {}), []);
+
   // Only companies in the post need an icon.
   useEffect(() => {
     for (const id of picked) void loadIcon(id).then((icon) => setIcons((m) => (m.has(id) && m.get(id) === icon ? m : new Map(m).set(id, icon))));
@@ -69,12 +74,12 @@ export default function PostsPage() {
   const content = useMemo<PostContent>(
     () => ({
       headline,
-      lines: [
-        { text: subtitle ?? autoSubtitle, strong: false },
-        { text: result?.at.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) ?? "", strong: true },
-        { text: `From ${checked.length} companies`, strong: false },
-        { text: footer, strong: true },
-      ].filter((l) => l.text.trim()),
+      subtitle: subtitle ?? autoSubtitle,
+      date: result?.at.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) ?? "",
+      source: `From ${checked.length} companies`,
+      total: `${checked.reduce((a, c) => a + c.count, 0).toLocaleString("en-US")} across ${checked.length} companies`.toUpperCase(),
+      footer,
+      logo,
       tiles: checked
         .filter((c) => picked.has(c.id))
         .map((c) => {
@@ -82,8 +87,11 @@ export default function PostsPage() {
           return { name: c.name, tag: c.tag, count: c.count, icon, color: c.color ?? icon?.color ?? fallbackColor(c.id) };
         }),
     }),
-    [headline, subtitle, autoSubtitle, result, footer, checked, picked, icons],
+    [headline, subtitle, autoSubtitle, result, footer, logo, checked, picked, icons],
   );
+
+  /** Previous / next template, going around at the ends. */
+  const moveTemplate = (by: number) => setTemplateIndex((i) => (i + by + templates.length) % templates.length);
 
   function reset() {
     setResult(null);
@@ -163,7 +171,7 @@ export default function PostsPage() {
       const a = document.createElement("a");
       a.href = url;
       // sv-SE formats the local date as 2026-12-17.
-      a.download = `hiring-${industry.id}-${result!.at.toLocaleDateString("sv-SE")}.png`;
+      a.download = `hiring-${industry.id}-${template.id}-${result!.at.toLocaleDateString("sv-SE")}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     }, "image/png");
@@ -266,7 +274,18 @@ export default function PostsPage() {
               </label>
             </div>
             {picked.size ? (
-              <PostPreview content={content} onDrawn={setCanvas} />
+              <div className="mx-auto max-w-[760px]">
+                <p className="mb-3 text-center text-muted" aria-live="polite">
+                  <span className="font-medium text-ink">{template.name}</span> · {templateIndex + 1} of {templates.length}
+                </p>
+                <div className="flex items-center justify-center gap-3">
+                  <TemplateArrow label="Previous template" icon={ChevronLeft} onClick={() => moveTemplate(-1)} />
+                  <div className="min-w-0 max-w-[640px] flex-1">
+                    <PostPreview template={template} content={content} onDrawn={setCanvas} />
+                  </div>
+                  <TemplateArrow label="Next template" icon={ChevronRight} onClick={() => moveTemplate(1)} />
+                </div>
+              </div>
             ) : (
               <EmptyState icon={LayoutDashboard} title="No companies picked" text="Tick companies in the list, or use one of the Top buttons." />
             )}
@@ -276,5 +295,18 @@ export default function PostsPage() {
 
       <Toast message={toast} />
     </>
+  );
+}
+
+function TemplateArrow({ label, icon: Icon, onClick }: { label: string; icon: LucideIcon; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="grid size-10 shrink-0 place-items-center rounded-full border border-control bg-white shadow-sm transition-colors hover:bg-hover max-sm:size-8"
+    >
+      <Icon className="size-5" />
+    </button>
   );
 }

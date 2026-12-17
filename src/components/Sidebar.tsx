@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, History } from "lucide-react";
+import { Briefcase, History, LayoutDashboard } from "lucide-react";
 import { companies } from "@config";
 import { logout, UserMenu } from "./UserMenu";
 
 const NAV = [
-  { href: "/", label: "Generate post", icon: Briefcase, color: "bg-primary" },
+  { href: "/", label: "Caption generator", icon: Briefcase, color: "bg-primary" },
+  { href: "/posts", label: "Post generator", icon: LayoutDashboard, color: "bg-green" },
   { href: "/history", label: "Used jobs", icon: History, color: "bg-orange" },
 ];
 

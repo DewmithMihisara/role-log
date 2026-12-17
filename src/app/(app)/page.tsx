@@ -40,17 +40,26 @@ export default function GeneratePage() {
   // What the filters let through. The caption only contains jobs from these sections.
   const results = loaded?.results ?? [];
   const matching = new Map(results.map((r) => [r.companyId, r.candidates.filter((c) => matchesRole(c.tech, role))]));
+  /** The user picked specific companies, so each one gets a section even without jobs. */
+  const picking = unticked.size > 0;
   const sections = results
     .filter((r) => !unticked.has(r.companyId))
     .map((r) => ({ ...r, jobs: matching.get(r.companyId)! }))
-    .filter((r) => r.jobs.length);
-  const failed = results.filter((r) => r.error && !unticked.has(r.companyId));
+    .filter((r) => r.jobs.length || picking);
+  const withJobs = sections.filter((s) => s.jobs.length).length;
+  const failed = picking ? [] : results.filter((r) => r.error);
   const unchecked = activeCompanies.filter((c) => !unticked.has(c.id) && !matching.has(c.id));
-  // Checked companies without matching jobs drop out of the filter list.
+  // Tech / Non-tech: checked companies without matching jobs drop out of the list, unless ticked.
   const filterCompanies = activeCompanies
-    .filter((c) => matching.get(c.id)?.length !== 0)
+    .filter((c) => role === "all" || !unticked.has(c.id) || matching.get(c.id)?.length !== 0)
     .map((c) => ({ id: c.id, name: c.name, jobs: matching.get(c.id)?.length }));
   const tickedCount = activeCompanies.filter((c) => !unticked.has(c.id)).length;
+
+  function emptyText(r: CompanyResult) {
+    if (r.error) return "We couldn't check this company right now. Please try again later.";
+    if (!r.totalOpen) return "There are no jobs at this company at the moment.";
+    return `There are no new ${role === "all" ? "" : `${role} `}jobs at this company at the moment.`;
+  }
 
   const captionGroups = sections.map((s) => ({ companyName: s.companyName, jobs: s.jobs.filter(isOn) }));
   const chosen = captionGroups.flatMap((g) => g.jobs);
@@ -175,7 +184,7 @@ export default function GeneratePage() {
         </label>
         {loaded && (
           <span className="px-2 text-muted">
-            <b className="font-medium text-ink">{sections.length}</b> {sections.length === 1 ? "company" : "companies"} with jobs · {tickedCount - unchecked.length} of {tickedCount} checked
+            <b className="font-medium text-ink">{withJobs}</b> {withJobs === 1 ? "company" : "companies"} with jobs · {tickedCount - unchecked.length} of {tickedCount} checked
           </span>
         )}
         <Button variant="primary" onClick={() => load(true)} disabled={loading || !tickedCount} className="ml-auto">
@@ -218,7 +227,7 @@ export default function GeneratePage() {
           <>
             <div className="min-h-0 min-w-0 flex-1 space-y-3 overflow-auto p-3 max-lg:flex-none max-lg:overflow-visible">
               {sections.map((s) => (
-                <CompanySection key={s.companyId} name={s.companyName} careersUrl={s.careersUrl} jobs={s.jobs} isOn={isOn} onSet={setMany} />
+                <CompanySection key={s.companyId} name={s.companyName} careersUrl={s.careersUrl} jobs={s.jobs} emptyText={emptyText(s)} isOn={isOn} onSet={setMany} />
               ))}
 
               {!sections.length && (
@@ -234,13 +243,9 @@ export default function GeneratePage() {
               )}
 
               {failed.length > 0 && (
-                <div className="rounded-lg border border-line px-3 py-2 text-danger">
-                  {failed.map((r) => (
-                    <p key={r.companyId}>
-                      {r.companyName}: {r.error}
-                    </p>
-                  ))}
-                </div>
+                <p className="px-3 text-center text-xs text-subtle" title={failed.map((r) => `${r.companyName}: ${r.error}`).join("\n")}>
+                  Couldn&apos;t check right now: {failed.map((r) => r.companyName).join(", ")}
+                </p>
               )}
 
               {unchecked.length > 0 ? (

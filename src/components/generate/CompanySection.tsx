@@ -10,12 +10,14 @@ interface Props {
   name: string;
   careersUrl: string;
   jobs: Candidate[];
+  /** Shown instead of the list when there are no jobs. */
+  emptyText: string;
   isOn: (job: Candidate) => boolean;
   onSet: (jobs: Candidate[], on: boolean) => void;
 }
 
 /** One company with its new jobs, a few at a time. */
-export function CompanySection({ name, careersUrl, jobs, isOn, onSet }: Props) {
+export function CompanySection({ name, careersUrl, jobs, emptyText, isOn, onSet }: Props) {
   const [count, setCount] = useState(settings.jobsPerSection);
   const shown = jobs.slice(0, count);
   const hidden = jobs.length - shown.length;
@@ -24,15 +26,20 @@ export function CompanySection({ name, careersUrl, jobs, isOn, onSet }: Props) {
   return (
     <section aria-label={name} className="rounded-lg border border-line">
       <header className="flex items-center gap-3 rounded-t-lg border-b border-line bg-sunken px-3 py-2">
-        <input type="checkbox" aria-label={`Select the ${name} jobs shown`} checked={allOn} onChange={() => onSet(shown, !allOn)} />
+        {jobs.length > 0 && (
+          <input type="checkbox" aria-label={`Select the ${name} jobs shown`} checked={allOn} onChange={() => onSet(shown, !allOn)} />
+        )}
         <a href={careersUrl} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 font-semibold">
           {name}
           <ExternalLink className="size-3 text-subtle opacity-0 group-hover:opacity-100" />
         </a>
-        <span className="ml-auto text-xs text-subtle">
-          {jobs.filter(isOn).length}/{jobs.length} selected
-        </span>
+        {jobs.length > 0 && (
+          <span className="ml-auto text-xs text-subtle">
+            {jobs.filter(isOn).length}/{jobs.length} selected
+          </span>
+        )}
       </header>
+      {!jobs.length && <p className="px-3 py-4 text-center text-muted">{emptyText}</p>}
       <ul>
         {shown.map((job) => (
           <li key={job.jobId} className={`flex items-center border-b border-line last:border-b-0 ${isOn(job) ? "bg-selected" : "hover:bg-hover"}`}>

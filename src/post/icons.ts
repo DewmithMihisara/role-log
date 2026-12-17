@@ -7,6 +7,13 @@ export interface LoadedIcon extends PostIcon {
   color: string | null;
 }
 
+/** The RoleLog logo: black on a see-through or white background. */
+export async function loadLogo(): Promise<ImageBitmap> {
+  const res = await fetch("/logo.png");
+  if (!res.ok) throw new Error(`Logo failed (${res.status})`);
+  return createImageBitmap(await res.blob());
+}
+
 const cache = new Map<string, Promise<LoadedIcon | null>>();
 
 /** Load a company's icon once. Null if it has none; failed requests are tried again next time. */

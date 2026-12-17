@@ -3,7 +3,7 @@ import type { CompanyConfig } from "./src/scrapers/types";
 /** AI companies on supported job boards, for the Post generator. Board owners checked Dec 2026. */
 export const aiCompanies: CompanyConfig[] = [
   { id: "openai", name: "OpenAI", careersUrl: "https://jobs.ashbyhq.com/openai", ats: "ashby", slug: "openai", domain: "openai.com", tag: "AI lab" },
-  { id: "anthropic", name: "Anthropic", careersUrl: "https://job-boards.greenhouse.io/anthropic", ats: "greenhouse", slug: "anthropic", domain: "anthropic.com", tag: "AI lab" },
+  { id: "anthropic", name: "Anthropic", careersUrl: "https://job-boards.greenhouse.io/anthropic", ats: "greenhouse", slug: "anthropic", domain: "anthropic.com", tag: "AI lab", color: "#d97757" },
   { id: "cohere", name: "Cohere", careersUrl: "https://jobs.ashbyhq.com/cohere", ats: "ashby", slug: "cohere", domain: "cohere.com", tag: "Enterprise AI" },
   { id: "perplexity", name: "Perplexity", careersUrl: "https://jobs.ashbyhq.com/perplexity", ats: "ashby", slug: "perplexity", domain: "perplexity.ai", tag: "AI search" },
   { id: "scale-ai", name: "Scale AI", careersUrl: "https://job-boards.greenhouse.io/scaleai", ats: "greenhouse", slug: "scaleai", domain: "scale.com", tag: "AI data" },

@@ -1,0 +1,1918 @@
+{
+  "updated": "2026-12-19",
+  "count": 239,
+  "companies": [
+    {
+      "id": "thinking-machines",
+      "name": "Thinking Machines Lab",
+      "ats": "ashby",
+      "slug": "thinkingmachines",
+      "careersUrl": "https://thinkingmachines.ai/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "e2b",
+      "name": "E2B",
+      "ats": "ashby",
+      "slug": "e2b",
+      "careersUrl": "https://e2b.dev/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "ats": "ashby",
+      "slug": "render",
+      "careersUrl": "https://render.com/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "netic",
+      "name": "Netic",
+      "ats": "ashby",
+      "slug": "netic",
+      "careersUrl": "https://www.netic.ai/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "imprint",
+      "name": "Imprint",
+      "ats": "ashby",
+      "slug": "imprint",
+      "careersUrl": "https://www.imprint.co/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "humanoid",
+      "name": "Humanoid",
+      "ats": "ashby",
+      "slug": "humanoid",
+      "careersUrl": "https://thehumanoid.ai/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "tensorwave",
+      "name": "TensorWave",
+      "ats": "ashby",
+      "slug": "tensorwave",
+      "careersUrl": "https://tensorwave.com/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "hadrian",
+      "name": "Hadrian",
+      "ats": "ashby",
+      "slug": "hadrian-automation",
+      "careersUrl": "https://www.hadrian.co/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "armada",
+      "name": "Armada",
+      "ats": "greenhouse",
+      "slug": "armada",
+      "careersUrl": "https://www.armada.ai/careers",
+      "group": "rolelog"
+    },
+    {
+      "id": "convex",
+      "name": "Convex",
+      "ats": "ashby",
+      "slug": "convex-dev",
+      "careersUrl": "https://jobs.ashbyhq.com/convex-dev",
+      "group": "rolelog"
+    },
+    {
+      "id": "writer",
+      "name": "Writer",
+      "ats": "ashby",
+      "slug": "writer",
+      "careersUrl": "https://jobs.ashbyhq.com/writer",
+      "group": "rolelog"
+    },
+    {
+      "id": "pinecone",
+      "name": "Pinecone",
+      "ats": "ashby",
+      "slug": "pinecone",
+      "careersUrl": "https://jobs.ashbyhq.com/pinecone",
+      "group": "rolelog"
+    },
+    {
+      "id": "collective",
+      "name": "Collective",
+      "ats": "ashby",
+      "slug": "collective",
+      "careersUrl": "https://jobs.ashbyhq.com/collective",
+      "group": "rolelog"
+    },
+    {
+      "id": "atoms",
+      "name": "ATOMS",
+      "ats": "greenhouse",
+      "slug": "cssmerge",
+      "careersUrl": "https://job-boards.greenhouse.io/cssmerge",
+      "group": "rolelog"
+    },
+    {
+      "id": "stoke-space",
+      "name": "Stoke Space",
+      "ats": "greenhouse",
+      "slug": "stokespacetechnologies",
+      "careersUrl": "https://job-boards.greenhouse.io/stokespacetechnologies",
+      "group": "rolelog"
+    },
+    {
+      "id": "lumafield",
+      "name": "Lumafield",
+      "ats": "lever",
+      "slug": "lumafield",
+      "careersUrl": "https://jobs.lever.co/lumafield",
+      "group": "rolelog"
+    },
+    {
+      "id": "factory",
+      "name": "Factory",
+      "ats": "ashby",
+      "slug": "factory",
+      "careersUrl": "https://jobs.ashbyhq.com/factory",
+      "group": "rolelog"
+    },
+    {
+      "id": "pacific-fusion",
+      "name": "Pacific Fusion",
+      "ats": "greenhouse",
+      "slug": "pacificfusion",
+      "careersUrl": "https://job-boards.greenhouse.io/pacificfusion",
+      "group": "rolelog"
+    },
+    {
+      "id": "fingerprint",
+      "name": "Fingerprint",
+      "ats": "greenhouse",
+      "slug": "fingerprint",
+      "careersUrl": "https://fingerprint.com/careers/jobs/",
+      "group": "rolelog"
+    },
+    {
+      "id": "tennr",
+      "name": "Tennr",
+      "ats": "ashby",
+      "slug": "tennr",
+      "careersUrl": "https://jobs.ashbyhq.com/tennr",
+      "group": "rolelog"
+    },
+    {
+      "id": "vapi",
+      "name": "Vapi",
+      "ats": "ashby",
+      "slug": "vapi",
+      "careersUrl": "https://jobs.ashbyhq.com/vapi",
+      "group": "rolelog"
+    },
+    {
+      "id": "snorkel-ai",
+      "name": "Snorkel AI",
+      "ats": "greenhouse",
+      "slug": "snorkelai",
+      "careersUrl": "https://job-boards.greenhouse.io/snorkelai",
+      "group": "rolelog"
+    },
+    {
+      "id": "antares",
+      "name": "Antares",
+      "ats": "ashby",
+      "slug": "Antares",
+      "careersUrl": "https://jobs.ashbyhq.com/Antares",
+      "group": "rolelog"
+    },
+    {
+      "id": "bland",
+      "name": "Bland",
+      "ats": "ashby",
+      "slug": "bland",
+      "careersUrl": "https://jobs.ashbyhq.com/bland",
+      "group": "rolelog"
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "ats": "greenhouse",
+      "slug": "tailscale",
+      "careersUrl": "https://job-boards.greenhouse.io/tailscale",
+      "group": "rolelog"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "ats": "ashby",
+      "slug": "ElevenLabs",
+      "careersUrl": "https://jobs.ashbyhq.com/ElevenLabs",
+      "group": "rolelog"
+    },
+    {
+      "id": "olipop",
+      "name": "OLIPOP",
+      "ats": "greenhouse",
+      "slug": "olipop",
+      "careersUrl": "https://job-boards.greenhouse.io/olipop",
+      "group": "rolelog"
+    },
+    {
+      "id": "mural",
+      "name": "Mural",
+      "ats": "ashby",
+      "slug": "mural",
+      "careersUrl": "https://jobs.ashbyhq.com/mural",
+      "group": "rolelog"
+    },
+    {
+      "id": "ashby",
+      "name": "Ashby",
+      "ats": "ashby",
+      "slug": "Ashby",
+      "careersUrl": "https://jobs.ashbyhq.com/Ashby",
+      "group": "rolelog"
+    },
+    {
+      "id": "vast",
+      "name": "Vast",
+      "ats": "greenhouse",
+      "slug": "vast",
+      "careersUrl": "https://www.vastspace.com/careers#openings",
+      "group": "rolelog"
+    },
+    {
+      "id": "lila-sciences",
+      "name": "Lila Sciences",
+      "ats": "greenhouse",
+      "slug": "lilasciences",
+      "careersUrl": "https://job-boards.greenhouse.io/lilasciences",
+      "group": "rolelog"
+    },
+    {
+      "id": "bastion",
+      "name": "Bastion",
+      "ats": "ashby",
+      "slug": "bastion",
+      "careersUrl": "https://jobs.ashbyhq.com/bastion",
+      "group": "fintech"
+    },
+    {
+      "id": "paxos",
+      "name": "Paxos",
+      "ats": "ashby",
+      "slug": "paxos",
+      "careersUrl": "https://jobs.ashbyhq.com/paxos",
+      "group": "fintech"
+    },
+    {
+      "id": "brale",
+      "name": "Brale",
+      "ats": "ashby",
+      "slug": "brale",
+      "careersUrl": "https://jobs.ashbyhq.com/brale",
+      "group": "fintech"
+    },
+    {
+      "id": "m0",
+      "name": "M0",
+      "ats": "greenhouse",
+      "slug": "m0dbathenextthingltd",
+      "careersUrl": "https://job-boards.greenhouse.io/m0dbathenextthingltd",
+      "group": "fintech"
+    },
+    {
+      "id": "bettermoney",
+      "name": "The Better Money Company",
+      "ats": "ashby",
+      "slug": "bettermoney",
+      "careersUrl": "https://jobs.ashbyhq.com/bettermoney",
+      "group": "fintech"
+    },
+    {
+      "id": "bvnk",
+      "name": "BVNK",
+      "ats": "greenhouse",
+      "slug": "bvnk",
+      "careersUrl": "https://job-boards.greenhouse.io/bvnk",
+      "group": "fintech"
+    },
+    {
+      "id": "rain",
+      "name": "Rain",
+      "ats": "ashby",
+      "slug": "rain",
+      "careersUrl": "https://jobs.ashbyhq.com/rain",
+      "group": "fintech"
+    },
+    {
+      "id": "catena",
+      "name": "Catena Labs",
+      "ats": "ashby",
+      "slug": "catena",
+      "careersUrl": "https://jobs.ashbyhq.com/catena",
+      "group": "fintech"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "ats": "ashby",
+      "slug": "codex",
+      "careersUrl": "https://jobs.ashbyhq.com/codex",
+      "group": "fintech"
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "ats": "ashby",
+      "slug": "plasma",
+      "careersUrl": "https://jobs.ashbyhq.com/plasma",
+      "group": "fintech"
+    },
+    {
+      "id": "ethena",
+      "name": "Ethena",
+      "ats": "lever",
+      "slug": "ethena",
+      "careersUrl": "https://jobs.lever.co/ethena",
+      "group": "fintech"
+    },
+    {
+      "id": "mesh",
+      "name": "Mesh",
+      "ats": "greenhouse",
+      "slug": "mesh",
+      "careersUrl": "https://job-boards.greenhouse.io/mesh",
+      "group": "fintech"
+    },
+    {
+      "id": "coinflow",
+      "name": "Coinflow",
+      "ats": "ashby",
+      "slug": "coinflow",
+      "careersUrl": "https://jobs.ashbyhq.com/coinflow",
+      "group": "fintech"
+    },
+    {
+      "id": "reap",
+      "name": "Reap",
+      "ats": "ashby",
+      "slug": "reap",
+      "careersUrl": "https://jobs.ashbyhq.com/reap",
+      "group": "fintech"
+    },
+    {
+      "id": "fin",
+      "name": "Fin",
+      "ats": "ashby",
+      "slug": "fin",
+      "careersUrl": "https://jobs.ashbyhq.com/fin",
+      "group": "fintech"
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "ats": "greenhouse",
+      "slug": "stripe",
+      "careersUrl": "https://job-boards.greenhouse.io/stripe",
+      "group": "fintech"
+    },
+    {
+      "id": "adyen",
+      "name": "Adyen",
+      "ats": "greenhouse",
+      "slug": "adyen",
+      "careersUrl": "https://job-boards.greenhouse.io/adyen",
+      "group": "fintech"
+    },
+    {
+      "id": "block",
+      "name": "Block",
+      "ats": "greenhouse",
+      "slug": "block",
+      "careersUrl": "https://job-boards.greenhouse.io/block",
+      "group": "fintech"
+    },
+    {
+      "id": "sumup",
+      "name": "SumUp",
+      "ats": "greenhouse",
+      "slug": "sumup",
+      "careersUrl": "https://job-boards.greenhouse.io/sumup",
+      "group": "fintech"
+    },
+    {
+      "id": "mollie",
+      "name": "Mollie",
+      "ats": "ashby",
+      "slug": "mollie",
+      "careersUrl": "https://jobs.ashbyhq.com/mollie",
+      "group": "fintech"
+    },
+    {
+      "id": "ebanx",
+      "name": "EBANX",
+      "ats": "greenhouse",
+      "slug": "ebanx",
+      "careersUrl": "https://job-boards.greenhouse.io/ebanx",
+      "group": "fintech"
+    },
+    {
+      "id": "finix",
+      "name": "Finix",
+      "ats": "lever",
+      "slug": "finix",
+      "careersUrl": "https://jobs.lever.co/finix",
+      "group": "fintech"
+    },
+    {
+      "id": "payrails",
+      "name": "Payrails",
+      "ats": "ashby",
+      "slug": "payrails",
+      "careersUrl": "https://jobs.ashbyhq.com/payrails",
+      "group": "fintech"
+    },
+    {
+      "id": "paddle",
+      "name": "Paddle",
+      "ats": "ashby",
+      "slug": "paddle",
+      "careersUrl": "https://jobs.ashbyhq.com/paddle",
+      "group": "fintech"
+    },
+    {
+      "id": "whop",
+      "name": "Whop",
+      "ats": "ashby",
+      "slug": "whop",
+      "careersUrl": "https://jobs.ashbyhq.com/whop",
+      "group": "fintech"
+    },
+    {
+      "id": "orb",
+      "name": "Orb",
+      "ats": "greenhouse",
+      "slug": "withorb",
+      "careersUrl": "https://job-boards.greenhouse.io/withorb",
+      "group": "fintech"
+    },
+    {
+      "id": "billcom",
+      "name": "BILL",
+      "ats": "greenhouse",
+      "slug": "billcom",
+      "careersUrl": "https://job-boards.greenhouse.io/billcom",
+      "group": "fintech"
+    },
+    {
+      "id": "toku",
+      "name": "Toku",
+      "ats": "ashby",
+      "slug": "toku",
+      "careersUrl": "https://jobs.ashbyhq.com/toku",
+      "group": "fintech"
+    },
+    {
+      "id": "checkout",
+      "name": "Checkout.com",
+      "ats": "ashby",
+      "slug": "checkout.com",
+      "careersUrl": "https://jobs.ashbyhq.com/checkout.com",
+      "group": "fintech"
+    },
+    {
+      "id": "nuvei",
+      "name": "Nuvei",
+      "ats": "workable",
+      "slug": "nuvei",
+      "careersUrl": "https://apply.workable.com/nuvei",
+      "group": "fintech"
+    },
+    {
+      "id": "ppro",
+      "name": "PPRO",
+      "ats": "ashby",
+      "slug": "ppro",
+      "careersUrl": "https://jobs.ashbyhq.com/ppro",
+      "group": "fintech"
+    },
+    {
+      "id": "primer",
+      "name": "Primer",
+      "ats": "ashby",
+      "slug": "primer.io",
+      "careersUrl": "https://jobs.ashbyhq.com/primer.io",
+      "group": "fintech"
+    },
+    {
+      "id": "trustly",
+      "name": "Trustly",
+      "ats": "ashby",
+      "slug": "trustly",
+      "careersUrl": "https://jobs.ashbyhq.com/trustly",
+      "group": "fintech"
+    },
+    {
+      "id": "rainforest",
+      "name": "Rainforest",
+      "ats": "ashby",
+      "slug": "rainforest-pay",
+      "careersUrl": "https://jobs.ashbyhq.com/rainforest-pay",
+      "group": "fintech"
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay",
+      "ats": "greenhouse",
+      "slug": "razorpaysoftwareprivatelimited",
+      "careersUrl": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited",
+      "group": "fintech"
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "ats": "greenhouse",
+      "slug": "stone",
+      "careersUrl": "https://job-boards.greenhouse.io/stone",
+      "group": "fintech"
+    },
+    {
+      "id": "polar",
+      "name": "Polar",
+      "ats": "ashby",
+      "slug": "polar",
+      "careersUrl": "https://jobs.ashbyhq.com/polar",
+      "group": "fintech"
+    },
+    {
+      "id": "creem",
+      "name": "Creem",
+      "ats": "ashby",
+      "slug": "creem",
+      "careersUrl": "https://jobs.ashbyhq.com/creem",
+      "group": "fintech"
+    },
+    {
+      "id": "zuora",
+      "name": "Zuora",
+      "ats": "greenhouse",
+      "slug": "zuora",
+      "careersUrl": "https://job-boards.greenhouse.io/zuora",
+      "group": "fintech"
+    },
+    {
+      "id": "recurly",
+      "name": "Recurly",
+      "ats": "workable",
+      "slug": "recurly",
+      "careersUrl": "https://apply.workable.com/recurly",
+      "group": "fintech"
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "ats": "greenhouse",
+      "slug": "mercury",
+      "careersUrl": "https://job-boards.greenhouse.io/mercury",
+      "group": "fintech"
+    },
+    {
+      "id": "nubank",
+      "name": "Nubank",
+      "ats": "ashby",
+      "slug": "nubank",
+      "careersUrl": "https://jobs.ashbyhq.com/nubank",
+      "group": "fintech"
+    },
+    {
+      "id": "monzo",
+      "name": "Monzo",
+      "ats": "greenhouse",
+      "slug": "monzo",
+      "careersUrl": "https://job-boards.greenhouse.io/monzo",
+      "group": "fintech"
+    },
+    {
+      "id": "n26",
+      "name": "N26",
+      "ats": "greenhouse",
+      "slug": "n26",
+      "careersUrl": "https://job-boards.greenhouse.io/n26",
+      "group": "fintech"
+    },
+    {
+      "id": "qonto",
+      "name": "Qonto",
+      "ats": "ashby",
+      "slug": "qonto",
+      "careersUrl": "https://jobs.ashbyhq.com/qonto",
+      "group": "fintech"
+    },
+    {
+      "id": "chime",
+      "name": "Chime",
+      "ats": "greenhouse",
+      "slug": "chime",
+      "careersUrl": "https://job-boards.greenhouse.io/chime",
+      "group": "fintech"
+    },
+    {
+      "id": "sofi",
+      "name": "SoFi",
+      "ats": "greenhouse",
+      "slug": "sofi",
+      "careersUrl": "https://job-boards.greenhouse.io/sofi",
+      "group": "fintech"
+    },
+    {
+      "id": "dave",
+      "name": "Dave",
+      "ats": "ashby",
+      "slug": "dave",
+      "careersUrl": "https://jobs.ashbyhq.com/dave",
+      "group": "fintech"
+    },
+    {
+      "id": "step",
+      "name": "Step",
+      "ats": "greenhouse",
+      "slug": "step",
+      "careersUrl": "https://job-boards.greenhouse.io/step",
+      "group": "fintech"
+    },
+    {
+      "id": "greenlight",
+      "name": "Greenlight",
+      "ats": "lever",
+      "slug": "greenlight",
+      "careersUrl": "https://jobs.lever.co/greenlight",
+      "group": "fintech"
+    },
+    {
+      "id": "novo",
+      "name": "Novo",
+      "ats": "ashby",
+      "slug": "novo",
+      "careersUrl": "https://jobs.ashbyhq.com/novo",
+      "group": "fintech"
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "ats": "ashby",
+      "slug": "relayfi",
+      "careersUrl": "https://jobs.ashbyhq.com/relayfi",
+      "group": "fintech"
+    },
+    {
+      "id": "meow",
+      "name": "Meow",
+      "ats": "ashby",
+      "slug": "meow",
+      "careersUrl": "https://jobs.ashbyhq.com/meow",
+      "group": "fintech"
+    },
+    {
+      "id": "squads",
+      "name": "Altitude by Squads",
+      "ats": "ashby",
+      "slug": "squads",
+      "careersUrl": "https://jobs.ashbyhq.com/squads",
+      "group": "fintech"
+    },
+    {
+      "id": "plata",
+      "name": "Plata",
+      "ats": "greenhouse",
+      "slug": "platacard",
+      "careersUrl": "https://job-boards.greenhouse.io/platacard",
+      "group": "fintech"
+    },
+    {
+      "id": "finom",
+      "name": "Finom",
+      "ats": "greenhouse",
+      "slug": "finom",
+      "careersUrl": "https://job-boards.greenhouse.io/finom",
+      "group": "fintech"
+    },
+    {
+      "id": "tide",
+      "name": "Tide",
+      "ats": "greenhouse",
+      "slug": "tide",
+      "careersUrl": "https://job-boards.greenhouse.io/tide",
+      "group": "fintech"
+    },
+    {
+      "id": "moniepoint",
+      "name": "Moniepoint",
+      "ats": "greenhouse",
+      "slug": "moniepoint",
+      "careersUrl": "https://job-boards.greenhouse.io/moniepoint",
+      "group": "fintech"
+    },
+    {
+      "id": "slash",
+      "name": "Slash",
+      "ats": "ashby",
+      "slug": "slash-financial",
+      "careersUrl": "https://jobs.ashbyhq.com/slash-financial",
+      "group": "fintech"
+    },
+    {
+      "id": "allica",
+      "name": "Allica Bank",
+      "ats": "ashby",
+      "slug": "allica-bank",
+      "careersUrl": "https://jobs.ashbyhq.com/allica-bank",
+      "group": "fintech"
+    },
+    {
+      "id": "zopa",
+      "name": "Zopa",
+      "ats": "lever",
+      "slug": "zopa",
+      "careersUrl": "https://jobs.lever.co/zopa",
+      "group": "fintech"
+    },
+    {
+      "id": "bunq",
+      "name": "bunq",
+      "ats": "recruitee",
+      "slug": "bunq",
+      "careersUrl": "https://bunq.recruitee.com",
+      "group": "fintech"
+    },
+    {
+      "id": "shine",
+      "name": "Shine",
+      "ats": "smartrecruiters",
+      "slug": "Shine1",
+      "careersUrl": "https://careers.smartrecruiters.com/Shine1",
+      "group": "fintech"
+    },
+    {
+      "id": "plaid",
+      "name": "Plaid",
+      "ats": "ashby",
+      "slug": "plaid",
+      "careersUrl": "https://jobs.ashbyhq.com/plaid",
+      "group": "fintech"
+    },
+    {
+      "id": "moderntreasury",
+      "name": "Modern Treasury",
+      "ats": "ashby",
+      "slug": "moderntreasury",
+      "careersUrl": "https://jobs.ashbyhq.com/moderntreasury",
+      "group": "fintech"
+    },
+    {
+      "id": "formance",
+      "name": "Formance",
+      "ats": "ashby",
+      "slug": "formance",
+      "careersUrl": "https://jobs.ashbyhq.com/formance",
+      "group": "fintech"
+    },
+    {
+      "id": "column",
+      "name": "Column",
+      "ats": "ashby",
+      "slug": "column",
+      "careersUrl": "https://jobs.ashbyhq.com/column",
+      "group": "fintech"
+    },
+    {
+      "id": "unit",
+      "name": "Unit",
+      "ats": "ashby",
+      "slug": "unit",
+      "careersUrl": "https://jobs.ashbyhq.com/unit",
+      "group": "fintech"
+    },
+    {
+      "id": "lithic",
+      "name": "Lithic",
+      "ats": "greenhouse",
+      "slug": "lithic",
+      "careersUrl": "https://job-boards.greenhouse.io/lithic",
+      "group": "fintech"
+    },
+    {
+      "id": "highnote",
+      "name": "Highnote",
+      "ats": "greenhouse",
+      "slug": "highnote",
+      "careersUrl": "https://job-boards.greenhouse.io/highnote",
+      "group": "fintech"
+    },
+    {
+      "id": "treasuryprime",
+      "name": "Treasury Prime",
+      "ats": "greenhouse",
+      "slug": "treasuryprime",
+      "careersUrl": "https://job-boards.greenhouse.io/treasuryprime",
+      "group": "fintech"
+    },
+    {
+      "id": "leadbank",
+      "name": "Lead Bank",
+      "ats": "ashby",
+      "slug": "leadbank",
+      "careersUrl": "https://jobs.ashbyhq.com/leadbank",
+      "group": "fintech"
+    },
+    {
+      "id": "crossriver",
+      "name": "Cross River",
+      "ats": "greenhouse",
+      "slug": "crossriverbank",
+      "careersUrl": "https://job-boards.greenhouse.io/crossriverbank",
+      "group": "fintech"
+    },
+    {
+      "id": "thoughtmachine",
+      "name": "Thought Machine",
+      "ats": "ashby",
+      "slug": "thought-machine",
+      "careersUrl": "https://jobs.ashbyhq.com/thought-machine",
+      "group": "fintech"
+    },
+    {
+      "id": "gocardless",
+      "name": "GoCardless",
+      "ats": "greenhouse",
+      "slug": "gocardless",
+      "careersUrl": "https://job-boards.greenhouse.io/gocardless",
+      "group": "fintech"
+    },
+    {
+      "id": "truelayer",
+      "name": "TrueLayer",
+      "ats": "ashby",
+      "slug": "truelayer",
+      "careersUrl": "https://jobs.ashbyhq.com/truelayer",
+      "group": "fintech"
+    },
+    {
+      "id": "modulr",
+      "name": "Modulr",
+      "ats": "greenhouse",
+      "slug": "modulrfinance",
+      "careersUrl": "https://job-boards.greenhouse.io/modulrfinance",
+      "group": "fintech"
+    },
+    {
+      "id": "teller",
+      "name": "Teller",
+      "ats": "lever",
+      "slug": "teller",
+      "careersUrl": "https://jobs.lever.co/teller",
+      "group": "fintech"
+    },
+    {
+      "id": "alloy",
+      "name": "Alloy",
+      "ats": "greenhouse",
+      "slug": "alloy",
+      "careersUrl": "https://job-boards.greenhouse.io/alloy",
+      "group": "fintech"
+    },
+    {
+      "id": "persona",
+      "name": "Persona",
+      "ats": "ashby",
+      "slug": "persona",
+      "careersUrl": "https://jobs.ashbyhq.com/persona",
+      "group": "fintech"
+    },
+    {
+      "id": "socure",
+      "name": "Socure",
+      "ats": "ashby",
+      "slug": "socure",
+      "careersUrl": "https://jobs.ashbyhq.com/socure",
+      "group": "fintech"
+    },
+    {
+      "id": "sardine",
+      "name": "Sardine",
+      "ats": "ashby",
+      "slug": "sardine",
+      "careersUrl": "https://jobs.ashbyhq.com/sardine",
+      "group": "fintech"
+    },
+    {
+      "id": "footprint",
+      "name": "Footprint",
+      "ats": "ashby",
+      "slug": "footprint",
+      "careersUrl": "https://jobs.ashbyhq.com/footprint",
+      "group": "fintech"
+    },
+    {
+      "id": "lean",
+      "name": "Lean Technologies",
+      "ats": "ashby",
+      "slug": "leantech",
+      "careersUrl": "https://jobs.ashbyhq.com/leantech",
+      "group": "fintech"
+    },
+    {
+      "id": "yapily",
+      "name": "Yapily",
+      "ats": "workable",
+      "slug": "yapily",
+      "careersUrl": "https://apply.workable.com/yapily",
+      "group": "fintech"
+    },
+    {
+      "id": "middesk",
+      "name": "Middesk",
+      "ats": "ashby",
+      "slug": "middesk",
+      "careersUrl": "https://jobs.ashbyhq.com/middesk",
+      "group": "fintech"
+    },
+    {
+      "id": "complyadvantage",
+      "name": "ComplyAdvantage",
+      "ats": "greenhouse",
+      "slug": "complyadvantage",
+      "careersUrl": "https://job-boards.greenhouse.io/complyadvantage",
+      "group": "fintech"
+    },
+    {
+      "id": "veriff",
+      "name": "Veriff",
+      "ats": "greenhouse",
+      "slug": "veriff",
+      "careersUrl": "https://job-boards.greenhouse.io/veriff",
+      "group": "fintech"
+    },
+    {
+      "id": "pinwheel",
+      "name": "Pinwheel",
+      "ats": "greenhouse",
+      "slug": "pinwheelapi",
+      "careersUrl": "https://job-boards.greenhouse.io/pinwheelapi",
+      "group": "fintech"
+    },
+    {
+      "id": "feedzai",
+      "name": "Feedzai",
+      "ats": "greenhouse",
+      "slug": "feedzai",
+      "careersUrl": "https://job-boards.greenhouse.io/feedzai",
+      "group": "fintech"
+    },
+    {
+      "id": "seon",
+      "name": "SEON",
+      "ats": "ashby",
+      "slug": "seon",
+      "careersUrl": "https://jobs.ashbyhq.com/seon",
+      "group": "fintech"
+    },
+    {
+      "id": "fourthline",
+      "name": "Fourthline",
+      "ats": "greenhouse",
+      "slug": "fourthline",
+      "careersUrl": "https://job-boards.greenhouse.io/fourthline",
+      "group": "fintech"
+    },
+    {
+      "id": "ramp",
+      "name": "Ramp",
+      "ats": "ashby",
+      "slug": "ramp",
+      "careersUrl": "https://jobs.ashbyhq.com/ramp",
+      "group": "fintech"
+    },
+    {
+      "id": "brex",
+      "name": "Brex",
+      "ats": "greenhouse",
+      "slug": "brex",
+      "careersUrl": "https://job-boards.greenhouse.io/brex",
+      "group": "fintech"
+    },
+    {
+      "id": "rho",
+      "name": "Rho",
+      "ats": "ashby",
+      "slug": "rho",
+      "careersUrl": "https://jobs.ashbyhq.com/rho",
+      "group": "fintech"
+    },
+    {
+      "id": "pleo",
+      "name": "Pleo",
+      "ats": "ashby",
+      "slug": "pleo",
+      "careersUrl": "https://jobs.ashbyhq.com/pleo",
+      "group": "fintech"
+    },
+    {
+      "id": "jeeves",
+      "name": "Jeeves",
+      "ats": "lever",
+      "slug": "tryjeeves",
+      "careersUrl": "https://jobs.lever.co/tryjeeves",
+      "group": "fintech"
+    },
+    {
+      "id": "pennylane",
+      "name": "Pennylane",
+      "ats": "ashby",
+      "slug": "pennylane",
+      "careersUrl": "https://jobs.ashbyhq.com/pennylane",
+      "group": "fintech"
+    },
+    {
+      "id": "agicap",
+      "name": "Agicap",
+      "ats": "lever",
+      "slug": "agicap",
+      "careersUrl": "https://jobs.lever.co/agicap",
+      "group": "fintech"
+    },
+    {
+      "id": "expensify",
+      "name": "Expensify",
+      "ats": "ashby",
+      "slug": "expensify",
+      "careersUrl": "https://jobs.ashbyhq.com/expensify",
+      "group": "fintech"
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "ats": "ashby",
+      "slug": "moss",
+      "careersUrl": "https://jobs.ashbyhq.com/moss",
+      "group": "fintech"
+    },
+    {
+      "id": "airwallex",
+      "name": "Airwallex",
+      "ats": "ashby",
+      "slug": "airwallex",
+      "careersUrl": "https://jobs.ashbyhq.com/airwallex",
+      "group": "fintech"
+    },
+    {
+      "id": "wise",
+      "name": "Wise",
+      "ats": "smartrecruiters",
+      "slug": "Wise",
+      "careersUrl": "https://careers.smartrecruiters.com/Wise",
+      "group": "fintech"
+    },
+    {
+      "id": "payoneer",
+      "name": "Payoneer",
+      "ats": "greenhouse",
+      "slug": "payoneer",
+      "careersUrl": "https://job-boards.greenhouse.io/payoneer",
+      "group": "fintech"
+    },
+    {
+      "id": "ebury",
+      "name": "Ebury",
+      "ats": "greenhouse",
+      "slug": "ebury",
+      "careersUrl": "https://job-boards.greenhouse.io/ebury",
+      "group": "fintech"
+    },
+    {
+      "id": "nium",
+      "name": "Nium",
+      "ats": "lever",
+      "slug": "nium",
+      "careersUrl": "https://jobs.lever.co/nium",
+      "group": "fintech"
+    },
+    {
+      "id": "thunes",
+      "name": "Thunes",
+      "ats": "greenhouse",
+      "slug": "thunes",
+      "careersUrl": "https://job-boards.greenhouse.io/thunes",
+      "group": "fintech"
+    },
+    {
+      "id": "convera",
+      "name": "Convera",
+      "ats": "greenhouse",
+      "slug": "convera",
+      "careersUrl": "https://job-boards.greenhouse.io/convera",
+      "group": "fintech"
+    },
+    {
+      "id": "lemfi",
+      "name": "LemFi",
+      "ats": "ashby",
+      "slug": "lemfi",
+      "careersUrl": "https://jobs.ashbyhq.com/lemfi",
+      "group": "fintech"
+    },
+    {
+      "id": "ripple",
+      "name": "Ripple",
+      "ats": "greenhouse",
+      "slug": "ripple",
+      "careersUrl": "https://job-boards.greenhouse.io/ripple",
+      "group": "fintech"
+    },
+    {
+      "id": "airtm",
+      "name": "Airtm",
+      "ats": "lever",
+      "slug": "airtm",
+      "careersUrl": "https://jobs.lever.co/airtm",
+      "group": "fintech"
+    },
+    {
+      "id": "openfx",
+      "name": "OpenFX",
+      "ats": "greenhouse",
+      "slug": "openfx",
+      "careersUrl": "https://job-boards.greenhouse.io/openfx",
+      "group": "fintech"
+    },
+    {
+      "id": "coinbase",
+      "name": "Coinbase",
+      "ats": "greenhouse",
+      "slug": "coinbase",
+      "careersUrl": "https://job-boards.greenhouse.io/coinbase",
+      "group": "fintech"
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "ats": "ashby",
+      "slug": "kraken.com",
+      "careersUrl": "https://jobs.ashbyhq.com/kraken.com",
+      "group": "fintech"
+    },
+    {
+      "id": "okx",
+      "name": "OKX",
+      "ats": "greenhouse",
+      "slug": "okx",
+      "careersUrl": "https://job-boards.greenhouse.io/okx",
+      "group": "fintech"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "ats": "greenhouse",
+      "slug": "gemini",
+      "careersUrl": "https://job-boards.greenhouse.io/gemini",
+      "group": "fintech"
+    },
+    {
+      "id": "robinhood",
+      "name": "Robinhood",
+      "ats": "greenhouse",
+      "slug": "robinhood",
+      "careersUrl": "https://job-boards.greenhouse.io/robinhood",
+      "group": "fintech"
+    },
+    {
+      "id": "bitpanda",
+      "name": "Bitpanda",
+      "ats": "greenhouse",
+      "slug": "bitpanda",
+      "careersUrl": "https://job-boards.greenhouse.io/bitpanda",
+      "group": "fintech"
+    },
+    {
+      "id": "galaxy",
+      "name": "Galaxy",
+      "ats": "greenhouse",
+      "slug": "galaxydigitalservices",
+      "careersUrl": "https://job-boards.greenhouse.io/galaxydigitalservices",
+      "group": "fintech"
+    },
+    {
+      "id": "falconx",
+      "name": "FalconX",
+      "ats": "greenhouse",
+      "slug": "falconx",
+      "careersUrl": "https://job-boards.greenhouse.io/falconx",
+      "group": "fintech"
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "ats": "ashby",
+      "slug": "phantom",
+      "careersUrl": "https://jobs.ashbyhq.com/phantom",
+      "group": "fintech"
+    },
+    {
+      "id": "metamask",
+      "name": "MetaMask (Consensys)",
+      "ats": "greenhouse",
+      "slug": "consensys",
+      "careersUrl": "https://job-boards.greenhouse.io/consensys",
+      "group": "fintech"
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "ats": "ashby",
+      "slug": "ledger",
+      "careersUrl": "https://jobs.ashbyhq.com/ledger",
+      "group": "fintech"
+    },
+    {
+      "id": "uniswap",
+      "name": "Uniswap Labs",
+      "ats": "ashby",
+      "slug": "uniswap",
+      "careersUrl": "https://jobs.ashbyhq.com/uniswap",
+      "group": "fintech"
+    },
+    {
+      "id": "cryptocom",
+      "name": "Crypto.com",
+      "ats": "lever",
+      "slug": "crypto",
+      "careersUrl": "https://jobs.lever.co/crypto",
+      "group": "fintech"
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "ats": "greenhouse",
+      "slug": "binance",
+      "careersUrl": "https://job-boards.greenhouse.io/binance",
+      "group": "fintech"
+    },
+    {
+      "id": "bybit",
+      "name": "Bybit",
+      "ats": "greenhouse",
+      "slug": "bybit",
+      "careersUrl": "https://job-boards.greenhouse.io/bybit",
+      "group": "fintech"
+    },
+    {
+      "id": "blockchaincom",
+      "name": "Blockchain.com",
+      "ats": "greenhouse",
+      "slug": "blockchain",
+      "careersUrl": "https://job-boards.greenhouse.io/blockchain",
+      "group": "fintech"
+    },
+    {
+      "id": "wintermute",
+      "name": "Wintermute",
+      "ats": "lever",
+      "slug": "wintermute-trading",
+      "careersUrl": "https://jobs.lever.co/wintermute-trading",
+      "group": "fintech"
+    },
+    {
+      "id": "keyrock",
+      "name": "Keyrock",
+      "ats": "ashby",
+      "slug": "keyrock",
+      "careersUrl": "https://jobs.ashbyhq.com/keyrock",
+      "group": "fintech"
+    },
+    {
+      "id": "flowdesk",
+      "name": "Flowdesk",
+      "ats": "greenhouse",
+      "slug": "flowdesk",
+      "careersUrl": "https://job-boards.greenhouse.io/flowdesk",
+      "group": "fintech"
+    },
+    {
+      "id": "gsr",
+      "name": "GSR",
+      "ats": "greenhouse",
+      "slug": "gsrmarkets",
+      "careersUrl": "https://job-boards.greenhouse.io/gsrmarkets",
+      "group": "fintech"
+    },
+    {
+      "id": "amber",
+      "name": "Amber Group",
+      "ats": "lever",
+      "slug": "ambergroup",
+      "careersUrl": "https://jobs.lever.co/ambergroup",
+      "group": "fintech"
+    },
+    {
+      "id": "anchorage",
+      "name": "Anchorage Digital",
+      "ats": "lever",
+      "slug": "anchorage",
+      "careersUrl": "https://jobs.lever.co/anchorage",
+      "group": "fintech"
+    },
+    {
+      "id": "bitgo",
+      "name": "BitGo",
+      "ats": "greenhouse",
+      "slug": "bitgo",
+      "careersUrl": "https://job-boards.greenhouse.io/bitgo",
+      "group": "fintech"
+    },
+    {
+      "id": "fireblocks",
+      "name": "Fireblocks",
+      "ats": "greenhouse",
+      "slug": "fireblocks",
+      "careersUrl": "https://job-boards.greenhouse.io/fireblocks",
+      "group": "fintech"
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "ats": "greenhouse",
+      "slug": "copperco",
+      "careersUrl": "https://job-boards.greenhouse.io/copperco",
+      "group": "fintech"
+    },
+    {
+      "id": "moonpay",
+      "name": "MoonPay",
+      "ats": "lever",
+      "slug": "moonpay",
+      "careersUrl": "https://jobs.lever.co/moonpay",
+      "group": "fintech"
+    },
+    {
+      "id": "tempo",
+      "name": "Tempo",
+      "ats": "ashby",
+      "slug": "tempo-xyz",
+      "careersUrl": "https://jobs.ashbyhq.com/tempo-xyz",
+      "group": "fintech"
+    },
+    {
+      "id": "alchemy",
+      "name": "Alchemy",
+      "ats": "ashby",
+      "slug": "alchemy",
+      "careersUrl": "https://jobs.ashbyhq.com/alchemy",
+      "group": "fintech"
+    },
+    {
+      "id": "turnkey",
+      "name": "Turnkey",
+      "ats": "greenhouse",
+      "slug": "turnkeycareers",
+      "careersUrl": "https://job-boards.greenhouse.io/turnkeycareers",
+      "group": "fintech"
+    },
+    {
+      "id": "trm",
+      "name": "TRM Labs",
+      "ats": "ashby",
+      "slug": "trm-labs",
+      "careersUrl": "https://jobs.ashbyhq.com/trm-labs",
+      "group": "fintech"
+    },
+    {
+      "id": "elliptic",
+      "name": "Elliptic",
+      "ats": "ashby",
+      "slug": "elliptic",
+      "careersUrl": "https://jobs.ashbyhq.com/elliptic",
+      "group": "fintech"
+    },
+    {
+      "id": "polygon",
+      "name": "Polygon Labs",
+      "ats": "ashby",
+      "slug": "polygon-labs",
+      "careersUrl": "https://jobs.ashbyhq.com/polygon-labs",
+      "group": "fintech"
+    },
+    {
+      "id": "stellar",
+      "name": "Stellar Development Foundation",
+      "ats": "ashby",
+      "slug": "stellar",
+      "careersUrl": "https://jobs.ashbyhq.com/stellar",
+      "group": "fintech"
+    },
+    {
+      "id": "avalabs",
+      "name": "Ava Labs",
+      "ats": "ashby",
+      "slug": "ava-labs",
+      "careersUrl": "https://jobs.ashbyhq.com/ava-labs",
+      "group": "fintech"
+    },
+    {
+      "id": "offchain",
+      "name": "Offchain Labs",
+      "ats": "lever",
+      "slug": "offchainlabs",
+      "careersUrl": "https://jobs.lever.co/offchainlabs",
+      "group": "fintech"
+    },
+    {
+      "id": "oplabs",
+      "name": "OP Labs",
+      "ats": "ashby",
+      "slug": "oplabs",
+      "careersUrl": "https://jobs.ashbyhq.com/oplabs",
+      "group": "fintech"
+    },
+    {
+      "id": "mysten",
+      "name": "Mysten Labs",
+      "ats": "ashby",
+      "slug": "mystenlabs",
+      "careersUrl": "https://jobs.ashbyhq.com/mystenlabs",
+      "group": "fintech"
+    },
+    {
+      "id": "aptos",
+      "name": "Aptos Labs",
+      "ats": "greenhouse",
+      "slug": "aptoslabs",
+      "careersUrl": "https://job-boards.greenhouse.io/aptoslabs",
+      "group": "fintech"
+    },
+    {
+      "id": "helius",
+      "name": "Helius",
+      "ats": "ashby",
+      "slug": "helius",
+      "careersUrl": "https://jobs.ashbyhq.com/helius",
+      "group": "fintech"
+    },
+    {
+      "id": "anza",
+      "name": "Anza",
+      "ats": "workable",
+      "slug": "anza-xyz",
+      "careersUrl": "https://apply.workable.com/anza-xyz",
+      "group": "fintech"
+    },
+    {
+      "id": "wormhole",
+      "name": "Wormhole Labs",
+      "ats": "ashby",
+      "slug": "wormholelabs",
+      "careersUrl": "https://jobs.ashbyhq.com/wormholelabs",
+      "group": "fintech"
+    },
+    {
+      "id": "layerzero",
+      "name": "LayerZero Labs",
+      "ats": "ashby",
+      "slug": "layerzerolabs",
+      "careersUrl": "https://jobs.ashbyhq.com/layerzerolabs",
+      "group": "fintech"
+    },
+    {
+      "id": "zodia",
+      "name": "Zodia Custody",
+      "ats": "workable",
+      "slug": "zodia-custody",
+      "careersUrl": "https://apply.workable.com/zodia-custody",
+      "group": "fintech"
+    },
+    {
+      "id": "blockdaemon",
+      "name": "Blockdaemon",
+      "ats": "ashby",
+      "slug": "blockdaemon",
+      "careersUrl": "https://jobs.ashbyhq.com/blockdaemon",
+      "group": "fintech"
+    },
+    {
+      "id": "dune",
+      "name": "Dune",
+      "ats": "ashby",
+      "slug": "dune",
+      "careersUrl": "https://jobs.ashbyhq.com/dune",
+      "group": "fintech"
+    },
+    {
+      "id": "hextrust",
+      "name": "Hex Trust",
+      "ats": "workable",
+      "slug": "hextrust",
+      "careersUrl": "https://apply.workable.com/hextrust",
+      "group": "fintech"
+    },
+    {
+      "id": "ondo",
+      "name": "Ondo Finance",
+      "ats": "greenhouse",
+      "slug": "ondofinance",
+      "careersUrl": "https://job-boards.greenhouse.io/ondofinance",
+      "group": "fintech"
+    },
+    {
+      "id": "securitize",
+      "name": "Securitize",
+      "ats": "greenhouse",
+      "slug": "securitize",
+      "careersUrl": "https://job-boards.greenhouse.io/securitize",
+      "group": "fintech"
+    },
+    {
+      "id": "superstate",
+      "name": "Superstate",
+      "ats": "lever",
+      "slug": "superstate",
+      "careersUrl": "https://jobs.lever.co/superstate",
+      "group": "fintech"
+    },
+    {
+      "id": "figure",
+      "name": "Figure",
+      "ats": "greenhouse",
+      "slug": "figure",
+      "careersUrl": "https://job-boards.greenhouse.io/figure",
+      "group": "fintech"
+    },
+    {
+      "id": "morpho",
+      "name": "Morpho",
+      "ats": "ashby",
+      "slug": "morpho",
+      "careersUrl": "https://jobs.ashbyhq.com/morpho",
+      "group": "fintech"
+    },
+    {
+      "id": "kamino",
+      "name": "Kamino",
+      "ats": "ashby",
+      "slug": "kamino",
+      "careersUrl": "https://jobs.ashbyhq.com/kamino",
+      "group": "fintech"
+    },
+    {
+      "id": "polymarket",
+      "name": "Polymarket",
+      "ats": "ashby",
+      "slug": "polymarket",
+      "careersUrl": "https://jobs.ashbyhq.com/polymarket",
+      "group": "fintech"
+    },
+    {
+      "id": "kalshi",
+      "name": "Kalshi",
+      "ats": "ashby",
+      "slug": "kalshi",
+      "careersUrl": "https://jobs.ashbyhq.com/kalshi",
+      "group": "fintech"
+    },
+    {
+      "id": "lido",
+      "name": "Lido",
+      "ats": "ashby",
+      "slug": "lido.fi",
+      "careersUrl": "https://jobs.ashbyhq.com/lido.fi",
+      "group": "fintech"
+    },
+    {
+      "id": "jito",
+      "name": "Jito Labs",
+      "ats": "ashby",
+      "slug": "jito-labs",
+      "careersUrl": "https://jobs.ashbyhq.com/jito-labs",
+      "group": "fintech"
+    },
+    {
+      "id": "affirm",
+      "name": "Affirm",
+      "ats": "greenhouse",
+      "slug": "affirm",
+      "careersUrl": "https://job-boards.greenhouse.io/affirm",
+      "group": "fintech"
+    },
+    {
+      "id": "upstart",
+      "name": "Upstart",
+      "ats": "greenhouse",
+      "slug": "upstart",
+      "careersUrl": "https://job-boards.greenhouse.io/upstart",
+      "group": "fintech"
+    },
+    {
+      "id": "upgrade",
+      "name": "Upgrade",
+      "ats": "greenhouse",
+      "slug": "upgrade",
+      "careersUrl": "https://job-boards.greenhouse.io/upgrade",
+      "group": "fintech"
+    },
+    {
+      "id": "alma",
+      "name": "Alma",
+      "ats": "ashby",
+      "slug": "alma",
+      "careersUrl": "https://jobs.ashbyhq.com/alma",
+      "group": "fintech"
+    },
+    {
+      "id": "capchase",
+      "name": "Capchase",
+      "ats": "ashby",
+      "slug": "capchase",
+      "careersUrl": "https://jobs.ashbyhq.com/capchase",
+      "group": "fintech"
+    },
+    {
+      "id": "clearco",
+      "name": "Clearco",
+      "ats": "ashby",
+      "slug": "clearco",
+      "careersUrl": "https://jobs.ashbyhq.com/clearco",
+      "group": "fintech"
+    },
+    {
+      "id": "missionlane",
+      "name": "Mission Lane",
+      "ats": "greenhouse",
+      "slug": "missionlane",
+      "careersUrl": "https://job-boards.greenhouse.io/missionlane",
+      "group": "fintech"
+    },
+    {
+      "id": "tala",
+      "name": "Tala",
+      "ats": "lever",
+      "slug": "tala",
+      "careersUrl": "https://jobs.lever.co/tala",
+      "group": "fintech"
+    },
+    {
+      "id": "tamara",
+      "name": "Tamara",
+      "ats": "greenhouse",
+      "slug": "tamara",
+      "careersUrl": "https://job-boards.greenhouse.io/tamara",
+      "group": "fintech"
+    },
+    {
+      "id": "sezzle",
+      "name": "Sezzle",
+      "ats": "greenhouse",
+      "slug": "sezzle",
+      "careersUrl": "https://job-boards.greenhouse.io/sezzle",
+      "group": "fintech"
+    },
+    {
+      "id": "scalapay",
+      "name": "Scalapay",
+      "ats": "greenhouse",
+      "slug": "scalapaysrl",
+      "careersUrl": "https://job-boards.greenhouse.io/scalapaysrl",
+      "group": "fintech"
+    },
+    {
+      "id": "flex",
+      "name": "Flex",
+      "ats": "greenhouse",
+      "slug": "flex",
+      "careersUrl": "https://job-boards.greenhouse.io/flex",
+      "group": "fintech"
+    },
+    {
+      "id": "younited",
+      "name": "Younited",
+      "ats": "lever",
+      "slug": "younited",
+      "careersUrl": "https://jobs.lever.co/younited",
+      "group": "fintech"
+    },
+    {
+      "id": "fundingcircle",
+      "name": "Funding Circle",
+      "ats": "ashby",
+      "slug": "fundingcircle",
+      "careersUrl": "https://jobs.ashbyhq.com/fundingcircle",
+      "group": "fintech"
+    },
+    {
+      "id": "iwoca",
+      "name": "iwoca",
+      "ats": "ashby",
+      "slug": "iwoca.co.uk",
+      "careersUrl": "https://jobs.ashbyhq.com/iwoca.co.uk",
+      "group": "fintech"
+    },
+    {
+      "id": "public",
+      "name": "Public",
+      "ats": "greenhouse",
+      "slug": "public",
+      "careersUrl": "https://job-boards.greenhouse.io/public",
+      "group": "fintech"
+    },
+    {
+      "id": "wealthfront",
+      "name": "Wealthfront",
+      "ats": "lever",
+      "slug": "wealthfront",
+      "careersUrl": "https://jobs.lever.co/wealthfront",
+      "group": "fintech"
+    },
+    {
+      "id": "betterment",
+      "name": "Betterment",
+      "ats": "greenhouse",
+      "slug": "betterment",
+      "careersUrl": "https://job-boards.greenhouse.io/betterment",
+      "group": "fintech"
+    },
+    {
+      "id": "acorns",
+      "name": "Acorns",
+      "ats": "ashby",
+      "slug": "acorns",
+      "careersUrl": "https://jobs.ashbyhq.com/acorns",
+      "group": "fintech"
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "ats": "ashby",
+      "slug": "titan",
+      "careersUrl": "https://jobs.ashbyhq.com/titan",
+      "group": "fintech"
+    },
+    {
+      "id": "alpaca",
+      "name": "Alpaca",
+      "ats": "greenhouse",
+      "slug": "alpaca",
+      "careersUrl": "https://job-boards.greenhouse.io/alpaca",
+      "group": "fintech"
+    },
+    {
+      "id": "drivewealth",
+      "name": "DriveWealth",
+      "ats": "ashby",
+      "slug": "drivewealth",
+      "careersUrl": "https://jobs.ashbyhq.com/drivewealth",
+      "group": "fintech"
+    },
+    {
+      "id": "carta",
+      "name": "Carta",
+      "ats": "greenhouse",
+      "slug": "carta",
+      "careersUrl": "https://job-boards.greenhouse.io/carta",
+      "group": "fintech"
+    },
+    {
+      "id": "moonfare",
+      "name": "Moonfare",
+      "ats": "greenhouse",
+      "slug": "moonfare",
+      "careersUrl": "https://job-boards.greenhouse.io/moonfare",
+      "group": "fintech"
+    },
+    {
+      "id": "upvest",
+      "name": "Upvest",
+      "ats": "ashby",
+      "slug": "upvest",
+      "careersUrl": "https://jobs.ashbyhq.com/upvest",
+      "group": "fintech"
+    },
+    {
+      "id": "trading212",
+      "name": "Trading 212",
+      "ats": "ashby",
+      "slug": "trading212",
+      "careersUrl": "https://jobs.ashbyhq.com/trading212",
+      "group": "fintech"
+    },
+    {
+      "id": "wealthsimple",
+      "name": "Wealthsimple",
+      "ats": "ashby",
+      "slug": "wealthsimple",
+      "careersUrl": "https://jobs.ashbyhq.com/wealthsimple",
+      "group": "fintech"
+    },
+    {
+      "id": "freetrade",
+      "name": "Freetrade",
+      "ats": "ashby",
+      "slug": "freetrade",
+      "careersUrl": "https://jobs.ashbyhq.com/freetrade",
+      "group": "fintech"
+    },
+    {
+      "id": "scalable",
+      "name": "Scalable Capital",
+      "ats": "smartrecruiters",
+      "slug": "ScalableGmbH",
+      "careersUrl": "https://careers.smartrecruiters.com/ScalableGmbH",
+      "group": "fintech"
+    },
+    {
+      "id": "stash",
+      "name": "Stash",
+      "ats": "greenhouse",
+      "slug": "stashinvest",
+      "careersUrl": "https://job-boards.greenhouse.io/stashinvest",
+      "group": "fintech"
+    },
+    {
+      "id": "gusto",
+      "name": "Gusto",
+      "ats": "greenhouse",
+      "slug": "gusto",
+      "careersUrl": "https://job-boards.greenhouse.io/gusto",
+      "group": "fintech"
+    },
+    {
+      "id": "justworks",
+      "name": "Justworks",
+      "ats": "greenhouse",
+      "slug": "justworks",
+      "careersUrl": "https://job-boards.greenhouse.io/justworks",
+      "group": "fintech"
+    },
+    {
+      "id": "oyster",
+      "name": "Oyster",
+      "ats": "ashby",
+      "slug": "oyster",
+      "careersUrl": "https://jobs.ashbyhq.com/oyster",
+      "group": "fintech"
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "ats": "ashby",
+      "slug": "warp",
+      "careersUrl": "https://jobs.ashbyhq.com/warp",
+      "group": "fintech"
+    },
+    {
+      "id": "check",
+      "name": "Check",
+      "ats": "ashby",
+      "slug": "check-technologies",
+      "careersUrl": "https://jobs.ashbyhq.com/check-technologies",
+      "group": "fintech"
+    },
+    {
+      "id": "paradigm",
+      "name": "Paradigm",
+      "ats": "ashby",
+      "slug": "paradigm",
+      "careersUrl": "https://jobs.ashbyhq.com/paradigm",
+      "group": "fintech"
+    },
+    {
+      "id": "pantera",
+      "name": "Pantera Capital",
+      "ats": "greenhouse",
+      "slug": "panteracapitalcareers",
+      "careersUrl": "https://job-boards.greenhouse.io/panteracapitalcareers",
+      "group": "fintech"
+    },
+    {
+      "id": "dcg",
+      "name": "Digital Currency Group",
+      "ats": "greenhouse",
+      "slug": "digitalcurrencygroup",
+      "careersUrl": "https://job-boards.greenhouse.io/digitalcurrencygroup",
+      "group": "fintech"
+    },
+    {
+      "id": "jumpcrypto",
+      "name": "Jump Crypto",
+      "ats": "greenhouse",
+      "slug": "jumpcrypto",
+      "careersUrl": "https://job-boards.greenhouse.io/jumpcrypto",
+      "group": "fintech"
+    },
+    {
+      "id": "animoca",
+      "name": "Animoca Brands",
+      "ats": "lever",
+      "slug": "animocabrands",
+      "careersUrl": "https://jobs.lever.co/animocabrands",
+      "group": "fintech"
+    }
+  ]
+}

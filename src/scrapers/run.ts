@@ -3,6 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import { companies as allCompanies, settings } from "@config";
 import type { Db } from "@/db/client";
 import { seenJobs, usedJobs } from "@/db/schema";
+import { matchesCountries } from "@/geo/match";
 import { jobKey, selectCandidates, type Candidate } from "./filter";
 import { matchesRole, type RoleFilter } from "./role";
 import { scraperFor } from "./registry";
@@ -59,6 +60,8 @@ export interface BatchOptions {
   companies: CompanyConfig[];
   recentDays?: number;
   role?: RoleFilter;
+  /** ISO codes. Empty = all countries. */
+  countries?: ReadonlySet<string>;
   /** Stop once this many companies with matching jobs are found. */
   want?: number;
   now?: Date;
@@ -67,13 +70,13 @@ export interface BatchOptions {
 }
 
 /**
- * Check companies in order until `want` of them have new jobs matching the role.
+ * Check companies in order until `want` of them have new jobs matching the role and countries.
  * Returns every company checked, including ones without jobs or with an error.
  * Boards are fetched in parallel rounds, but results end at the last company needed,
  * so the next batch continues with the first company not in the results.
  */
 export async function runBatch(opts: BatchOptions): Promise<CompanyResult[]> {
-  const { db, companies, want = settings.companiesPerLoad, role = "all", budgetMs = 35_000 } = opts;
+  const { db, companies, want = settings.companiesPerLoad, role = "all", countries = new Set<string>(), budgetMs = 35_000 } = opts;
   const now = opts.now ?? new Date();
   const recentDays = opts.recentDays ?? settings.recentDays;
   const started = Date.now();
@@ -85,11 +88,11 @@ export async function runBatch(opts: BatchOptions): Promise<CompanyResult[]> {
 
   while (next < companies.length && found < want && Date.now() - started < budgetMs) {
     const round = companies.slice(next, next + settings.concurrency);
-    const scraped = await Promise.all(round.map((c) => limit(() => scrapeOne(c, { db, now, recentDays, role, used }))));
+    const scraped = await Promise.all(round.map((c) => limit(() => scrapeOne(c, { db, now, recentDays, role, countries, used }))));
     for (const r of scraped) {
       results.push(r);
       next++;
-      if (r.candidates.some((c) => matchesRole(c.tech, role)) && ++found === want) break;
+      if (r.candidates.some((c) => matchesRole(c.tech, role) && matchesCountries(c.countries, countries)) && ++found === want) break;
     }
   }
   return results;
@@ -100,11 +103,12 @@ interface ScrapeContext {
   now: Date;
   recentDays: number;
   role: RoleFilter;
+  countries?: ReadonlySet<string>;
   /** jobKeys already used in a post. */
   used: Set<string>;
 }
 
-async function scrapeOne(c: CompanyConfig, { db, now, recentDays, role, used }: ScrapeContext): Promise<CompanyResult> {
+async function scrapeOne(c: CompanyConfig, { db, now, recentDays, role, countries, used }: ScrapeContext): Promise<CompanyResult> {
   const started = Date.now();
   const base = { companyId: c.id, companyName: c.name, careersUrl: c.careersUrl };
   try {
@@ -115,6 +119,7 @@ async function scrapeOne(c: CompanyConfig, { db, now, recentDays, role, used }: 
       recentDays,
       maxJobs: c.maxJobs ?? settings.maxJobsPerCompany,
       role,
+      countries,
       include: c.include,
       exclude: [...(c.exclude ?? []), ...settings.globalExclude],
       used,

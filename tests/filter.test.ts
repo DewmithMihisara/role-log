@@ -34,6 +34,13 @@ describe("selectCandidates", () => {
     expect(out.map((j) => [j.jobId, j.dateSource])).toEqual([["x", "first_seen"]]);
   });
 
+  it("pre-selects only jobs open to the chosen countries, but returns the others", () => {
+    const d = "2026-12-09T00:00:00Z";
+    const from = (id: string, text: string) => ({ ...job(id, d), locations: [{ text }] });
+    const out = selectCandidates([from("us", "Austin, TX"), from("de", "Berlin"), from("any", "Remote"), from("odd", "Atlantis")], { ...base, countries: new Set(["DE"]) });
+    expect(out.map((j) => [j.jobId, j.countries, j.selected])).toEqual([["us", ["US"], false], ["de", ["DE"], true], ["any", "all", true], ["odd", null, false]]);
+  });
+
   it("applies include/exclude title filters", () => {
     const d = "2026-12-09T00:00:00Z";
     const out = selectCandidates([job("1", d, "Senior Engineer"), job("2", d, "Sales Rep"), job("3", d, "Engineering Intern")], {

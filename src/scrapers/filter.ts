@@ -1,3 +1,5 @@
+import { matchesCountries, type JobCountries } from "@/geo/match";
+import { jobCountries } from "@/geo/resolve";
 import { isTechRole, matchesRole, type RoleFilter } from "./role";
 import type { Job } from "./types";
 
@@ -7,6 +9,8 @@ export interface Candidate extends Job {
   dateSource: "posted" | "first_seen";
   /** Tech role (engineering, data, product, design...), decided from the title. */
   tech: boolean;
+  /** Countries the job is open to, decided from its locations. */
+  countries: JobCountries;
   /** Pre-ticked in the UI. */
   selected: boolean;
 }
@@ -26,6 +30,8 @@ export interface SelectOptions {
   maxJobs: number;
   /** Only pre-select jobs with this role. Other jobs are still returned. Default "all". */
   role?: RoleFilter;
+  /** Only pre-select jobs open to one of these countries. Other jobs are still returned. Empty = all. */
+  countries?: ReadonlySet<string>;
   include?: string[];
   exclude?: string[];
   /** Keys (jobKey) already used in a post. */
@@ -52,12 +58,12 @@ export function selectCandidates(jobs: Job[], o: SelectOptions): Candidate[] {
     const effectiveDate = j.postedAt ?? o.firstSeen.get(key) ?? null;
     if (!effectiveDate || new Date(effectiveDate).getTime() < cutoff) continue;
 
-    out.push({ ...j, effectiveDate, dateSource: j.postedAt ? "posted" : "first_seen", tech: isTechRole(j.title), selected: false });
+    out.push({ ...j, effectiveDate, dateSource: j.postedAt ? "posted" : "first_seen", tech: isTechRole(j.title), countries: jobCountries(j), selected: false });
   }
 
   out.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
   out
-    .filter((c) => matchesRole(c.tech, o.role ?? "all"))
+    .filter((c) => matchesRole(c.tech, o.role ?? "all") && matchesCountries(c.countries, o.countries ?? new Set()))
     .slice(0, o.maxJobs)
     .forEach((c) => (c.selected = true));
   return out;

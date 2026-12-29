@@ -1,4 +1,5 @@
 import { fetchJson, formatRange, toIso } from "../http";
+import { htmlToText, requiredYears } from "../experience";
 import type { Scraper } from "../types";
 
 interface RecruiteeOffer {
@@ -11,6 +12,8 @@ interface RecruiteeOffer {
   country_code?: string;
   locations?: { country_code?: string }[];
   remote?: boolean;
+  description?: string | null;
+  requirements?: string | null;
   salary?: { min?: string; max?: string; currency?: string; period?: string } | null;
 }
 
@@ -35,5 +38,6 @@ export const recruitee: Scraper = async (c) => {
       ? o.locations.map((l) => ({ country: l.country_code }))
       : [{ text: o.country_code ? undefined : o.location, country: o.country_code }],
     remote: o.remote,
+    minYears: requiredYears(o.title, htmlToText(`${o.description ?? ""}\n${o.requirements ?? ""}`)),
   }));
 };

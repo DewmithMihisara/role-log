@@ -1,9 +1,10 @@
 import { fetchJson, toIso } from "../http";
+import { requiredYears } from "../experience";
 import type { Job, Scraper } from "../types";
 
 interface SrPage {
   totalFound: number;
-  content: { id: string; name: string; releasedDate?: string; location?: { country?: string; fullLocation?: string; remote?: boolean } }[];
+  content: { id: string; name: string; releasedDate?: string; experienceLevel?: { id?: string }; location?: { country?: string; fullLocation?: string; remote?: boolean } }[];
 }
 
 const PAGE = 100;
@@ -28,6 +29,8 @@ export const smartrecruiters: Scraper = async (c) => {
         salary: null,
         locations: [{ text: j.location?.country ? undefined : j.location?.fullLocation, country: j.location?.country }],
         remote: j.location?.remote,
+        // The list has no descriptions, only a level.
+        minYears: /^(internship|entry_level)$/.test(j.experienceLevel?.id ?? "") ? 0 : requiredYears(j.name),
       });
     }
     if (offset + PAGE >= page.totalFound) break;

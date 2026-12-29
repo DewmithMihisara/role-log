@@ -1,4 +1,5 @@
 import { fetchJson, toIso } from "../http";
+import { requiredYears } from "../experience";
 import type { Scraper } from "../types";
 
 interface AshbyAddress {
@@ -10,6 +11,7 @@ interface AshbyJob {
   title: string;
   jobUrl: string;
   publishedAt?: string;
+  descriptionPlain?: string;
   isListed?: boolean;
   location?: string | null;
   secondaryLocations?: { location?: string | null; address?: AshbyAddress | null }[] | null;
@@ -39,6 +41,7 @@ export const ashby: Scraper = async (c) => {
         country: l.address?.postalAddress?.addressCountry ?? undefined,
       })),
       remote: j.isRemote === true,
+      minYears: requiredYears(j.title, j.descriptionPlain),
     }));
 };
 

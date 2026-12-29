@@ -1,4 +1,5 @@
 import { fetchJson, formatRange, toIso } from "../http";
+import { htmlToText, requiredYears } from "../experience";
 import type { Scraper } from "../types";
 
 interface LeverJob {
@@ -10,6 +11,10 @@ interface LeverJob {
   /** Two-letter code of the main location. */
   country?: string | null;
   workplaceType?: string;
+  descriptionPlain?: string;
+  additionalPlain?: string;
+  /** Sections like "Requirements", with HTML list items. */
+  lists?: { text?: string; content?: string }[];
   salaryRange?: { min?: number; max?: number; currency?: string; interval?: string };
 }
 
@@ -34,5 +39,9 @@ export const lever: Scraper = async (c) => {
       country: i === 0 ? (j.country ?? undefined) : undefined,
     })),
     remote: j.workplaceType === "remote",
+    minYears: requiredYears(
+      j.text,
+      [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text}\n${htmlToText(l.content ?? "")}`), j.additionalPlain].filter(Boolean).join("\n"),
+    ),
   }));
 };

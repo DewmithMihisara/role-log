@@ -67,6 +67,13 @@ export interface Job {
   locations?: JobLocation[];
   /** The board marks the job as remote. */
   remote?: boolean;
+  /** Fewest years of experience asked for. Null when the job doesn't say. */
+  minYears?: number | null;
 }
 
-export type Scraper = (company: CompanyConfig) => Promise<Job[]>;
+export interface ScrapeOptions {
+  /** Also read job descriptions (for `minYears`). Some boards then send much more data. */
+  details?: boolean;
+}
+
+export type Scraper = (company: CompanyConfig, options?: ScrapeOptions) => Promise<Job[]>;

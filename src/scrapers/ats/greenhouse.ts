@@ -7,6 +7,7 @@ interface GhJob {
   absolute_url: string;
   first_published?: string | null;
   updated_at?: string | null;
+  location?: { name?: string | null } | null;
 }
 
 /** https://developers.greenhouse.io/job-board.html — public, no auth. */
@@ -23,5 +24,6 @@ export const greenhouse: Scraper = async (c) => {
     // first_published = when the job went live. updated_at changes on every edit, so it's not used.
     postedAt: toIso(j.first_published),
     salary: null,
+    locations: j.location?.name ? [{ text: j.location.name }] : [],
   }));
 };

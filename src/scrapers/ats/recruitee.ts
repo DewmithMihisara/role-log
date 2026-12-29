@@ -7,6 +7,10 @@ interface RecruiteeOffer {
   careers_url: string;
   published_at?: string;
   created_at?: string;
+  location?: string;
+  country_code?: string;
+  locations?: { country_code?: string }[];
+  remote?: boolean;
   salary?: { min?: string; max?: string; currency?: string; period?: string } | null;
 }
 
@@ -26,5 +30,10 @@ export const recruitee: Scraper = async (c) => {
       o.salary && /year/i.test(o.salary.period ?? "")
         ? formatRange(Number(o.salary.min) || null, Number(o.salary.max) || null, o.salary.currency)
         : null,
+    // The country codes are exact, so the text is only used without them.
+    locations: o.locations?.some((l) => l.country_code)
+      ? o.locations.map((l) => ({ country: l.country_code }))
+      : [{ text: o.country_code ? undefined : o.location, country: o.country_code }],
+    remote: o.remote,
   }));
 };

@@ -3,7 +3,7 @@ import type { Job, Scraper } from "../types";
 
 interface SrPage {
   totalFound: number;
-  content: { id: string; name: string; releasedDate?: string }[];
+  content: { id: string; name: string; releasedDate?: string; location?: { country?: string; fullLocation?: string; remote?: boolean } }[];
 }
 
 const PAGE = 100;
@@ -26,6 +26,8 @@ export const smartrecruiters: Scraper = async (c) => {
         url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
         postedAt: toIso(j.releasedDate),
         salary: null,
+        locations: [{ text: j.location?.country ? undefined : j.location?.fullLocation, country: j.location?.country }],
+        remote: j.location?.remote,
       });
     }
     if (offset + PAGE >= page.totalFound) break;

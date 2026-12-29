@@ -7,6 +7,9 @@ interface WorkableJob {
   url: string;
   published_on?: string;
   created_at?: string;
+  country?: string;
+  locations?: { country?: string; countryCode?: string }[];
+  telecommuting?: boolean;
 }
 
 /** Public widget API used by Workable's own embeddable job board. */
@@ -22,5 +25,7 @@ export const workable: Scraper = async (c) => {
     url: j.url,
     postedAt: toIso(j.published_on ?? j.created_at),
     salary: null,
+    locations: (j.locations?.length ? j.locations : [{ country: j.country, countryCode: undefined }]).map((l) => ({ country: l.countryCode || l.country })),
+    remote: j.telecommuting,
   }));
 };

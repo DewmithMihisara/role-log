@@ -16,6 +16,9 @@ npm run dev                  # open http://localhost:3000 and sign in
 ### Caption generator
 
 1. Pick a role (All / Tech / Non-tech), a time range and the companies in the side filter (all by default; untick **All companies** to choose from a list), then click **Scrape jobs**.
+   The globe button opens a world map to choose countries (all by default). Jobs that are remote without a country, or "Global", match every country;
+   "Remote, Canada" only matches Canada. Jobs with an unclear location only show with **All countries**.
+   **Experience** uses the fewest years a job asks for, read from its description. About a quarter of jobs don't say; those only show with **Any**.
    It checks companies in order until it finds 10 with recent, not-yet-used jobs. **Load another 10 companies** continues from there.
 2. Each company shows 3 jobs; **Load more roles** shows more. Up to 2 per company are pre-ticked while the caption fits LinkedIn's 3,000 characters.
    The caption contains the ticked jobs that match the current filters.
@@ -100,6 +103,10 @@ Copy `src/scrapers/custom/example.ts`, change the selectors, register it in
 Such sites usually have no posted date, so a job counts as new from the first time the
 scraper sees it. The first scrape of such a company is only a baseline.
 
+### Job in the wrong country?
+
+Places are read from the job's location by `src/geo/resolve.ts`. Add missing cities or names to `src/geo/places.ts`.
+
 ## Settings (`companies.config.ts`)
 
 | Setting | Meaning |
@@ -119,5 +126,6 @@ scraper sees it. The first scrape of such a company is only a baseline.
 | `npm run detect -- <url>` | Find the ATS and slug for a careers page |
 | `npm run user:create -- <name>` | Create a login (prompts for the password) |
 | `npm run migrate:sqlite` | Copy old local SQLite data into Supabase |
+| `npm run build:map` | Regenerate the country list and map in `src/geo/` |
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |

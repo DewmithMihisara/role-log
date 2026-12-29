@@ -43,6 +43,14 @@ export interface CompanyConfig {
   color?: string;
 }
 
+/** One place of a job, as the job board gives it. */
+export interface JobLocation {
+  /** e.g. "Remote - US" or "London, UK". */
+  text?: string;
+  /** Country code or name, when the board has a separate field for it. */
+  country?: string;
+}
+
 /** A normalized job, regardless of where it came from. */
 export interface Job {
   companyId: string;
@@ -55,6 +63,17 @@ export interface Job {
   postedAt: string | null;
   /** Human readable salary range like "$140K – $165K", when available. */
   salary?: string | null;
+  /** Where the job can be done. Turned into countries by src/geo/resolve.ts. */
+  locations?: JobLocation[];
+  /** The board marks the job as remote. */
+  remote?: boolean;
+  /** Fewest years of experience asked for. Null when the job doesn't say. */
+  minYears?: number | null;
 }
 
-export type Scraper = (company: CompanyConfig) => Promise<Job[]>;
+export interface ScrapeOptions {
+  /** Also read job descriptions (for `minYears`). Some boards then send much more data. */
+  details?: boolean;
+}
+
+export type Scraper = (company: CompanyConfig, options?: ScrapeOptions) => Promise<Job[]>;

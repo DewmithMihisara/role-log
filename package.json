@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "user:create": "tsx scripts/create-user.ts",
-    "migrate:sqlite": "tsx scripts/migrate-sqlite.ts"
+    "migrate:sqlite": "tsx scripts/migrate-sqlite.ts",
+    "build:map": "tsx scripts/build-map.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -32,14 +33,20 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "^2.4.6",
     "@types/better-sqlite3": "^9.6.0",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
     "better-sqlite3": "^13.2.0",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
   }
 }

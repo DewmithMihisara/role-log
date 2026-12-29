@@ -46,6 +46,11 @@ export function CompanySection({ name, careersUrl, jobs, emptyText, isOn, onSet 
             <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 pl-3">
               <input type="checkbox" checked={isOn(job)} onChange={(e) => onSet([job], e.target.checked)} />
               <span className="min-w-0 flex-1">{job.title}</span>
+              {job.minYears != null && (
+                <span className="shrink-0 text-muted max-sm:hidden" title="Fewest years of experience asked for">
+                  {job.minYears ? `${job.minYears}+ yrs` : "Entry level"}
+                </span>
+              )}
               {job.salary && <span className="shrink-0 text-muted max-sm:hidden">{job.salary}</span>}
               <span className="w-20 shrink-0 text-right whitespace-nowrap text-muted" title={new Date(job.effectiveDate).toLocaleString()}>
                 {timeAgo(job.effectiveDate)}

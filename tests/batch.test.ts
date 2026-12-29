@@ -47,7 +47,7 @@ describe("runBatch", () => {
     boards.set("c0", [job("c0", "1", "Account Executive")]);
     boards.set("c1", [job("c1", "1", "Account Executive"), job("c1", "2", "Backend Engineer")]);
     boards.set("c2", [job("c2", "1", "Data Analyst")]);
-    const res = await runBatch({ db, companies: list.slice(0, 3), now, role: "tech", want: 1 });
+    const res = await runBatch({ db, companies: list.slice(0, 3), now, filters: { role: "tech" }, want: 1 });
     expect(res.map((r) => r.companyId)).toEqual(["c0", "c1"]);
     expect(res[1].candidates.map((c) => [c.title, c.selected])).toEqual([["Account Executive", false], ["Backend Engineer", true]]);
   });
@@ -61,8 +61,17 @@ describe("runBatch", () => {
     boards.set("c2", [from("c2", "Backend Engineer", "Remote, France; Remote, Spain")]);
     boards.set("c3", [from("c3", "Backend Engineer", "Remote - Global")]);
     boards.set("c4", [from("c4", "Backend Engineer", "Paris")]);
-    const res = await runBatch({ db, companies: list.slice(0, 5), now, role: "tech", countries: new Set(["FR"]), want: 2 });
+    const res = await runBatch({ db, companies: list.slice(0, 5), now, filters: { role: "tech", countries: new Set(["FR"]) }, want: 2 });
     expect(res.map((r) => [r.companyId, r.candidates.some((c) => c.selected)])).toEqual([["c0", false], ["c1", false], ["c2", true], ["c3", true]]);
+  });
+
+  it("counts only companies with a job in the experience range", async () => {
+    const db = await testDb();
+    boards.set("c0", [{ ...job("c0", "1"), minYears: 8 }]);
+    boards.set("c1", [{ ...job("c1", "1"), minYears: null }]);
+    boards.set("c2", [{ ...job("c2", "1"), minYears: 5 }, { ...job("c2", "2"), minYears: 10 }]);
+    const res = await runBatch({ db, companies: list.slice(0, 4), now, filters: { experience: "3-5" }, want: 1 });
+    expect(res.map((r) => r.candidates.map((c) => c.selected))).toEqual([[false], [false], [true, false]]);
   });
 
   it("keeps going when a board fails and hides used jobs", async () => {

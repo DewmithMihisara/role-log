@@ -1,6 +1,7 @@
-import { matchesCountries, type JobCountries } from "@/geo/match";
+import type { JobCountries } from "@/geo/match";
 import { jobCountries } from "@/geo/resolve";
-import { isTechRole, matchesRole, type RoleFilter } from "./role";
+import { jobKey, matchesFilters, type JobFilters } from "./match";
+import { isTechRole } from "./role";
 import type { Job } from "./types";
 
 export interface Candidate extends Job {
@@ -15,8 +16,6 @@ export interface Candidate extends Job {
   selected: boolean;
 }
 
-export const jobKey = (companyId: string, jobId: string) => `${companyId}::${jobId}`;
-
 export function titleAllowed(title: string, include: string[] = [], exclude: string[] = []): boolean {
   const t = title.toLowerCase();
   if (include.length && !include.some((k) => t.includes(k.toLowerCase()))) return false;
@@ -24,14 +23,11 @@ export function titleAllowed(title: string, include: string[] = [], exclude: str
   return true;
 }
 
-export interface SelectOptions {
+/** Only jobs passing the role, country and experience filters are pre-selected. The others are still returned. */
+export interface SelectOptions extends JobFilters {
   now: Date;
   recentDays: number;
   maxJobs: number;
-  /** Only pre-select jobs with this role. Other jobs are still returned. Default "all". */
-  role?: RoleFilter;
-  /** Only pre-select jobs open to one of these countries. Other jobs are still returned. Empty = all. */
-  countries?: ReadonlySet<string>;
   include?: string[];
   exclude?: string[];
   /** Keys (jobKey) already used in a post. */
@@ -63,7 +59,7 @@ export function selectCandidates(jobs: Job[], o: SelectOptions): Candidate[] {
 
   out.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
   out
-    .filter((c) => matchesRole(c.tech, o.role ?? "all") && matchesCountries(c.countries, o.countries ?? new Set()))
+    .filter((c) => matchesFilters(c, o))
     .slice(0, o.maxJobs)
     .forEach((c) => (c.selected = true));
   return out;

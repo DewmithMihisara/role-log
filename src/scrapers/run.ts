@@ -3,9 +3,8 @@ import { eq, inArray } from "drizzle-orm";
 import { companies as allCompanies, settings } from "@config";
 import type { Db } from "@/db/client";
 import { seenJobs, usedJobs } from "@/db/schema";
-import { matchesCountries } from "@/geo/match";
-import { jobKey, selectCandidates, type Candidate } from "./filter";
-import { matchesRole, type RoleFilter } from "./role";
+import { selectCandidates, type Candidate } from "./filter";
+import { jobKey, matchesFilters, type JobFilters } from "./match";
 import { scraperFor } from "./registry";
 import type { CompanyConfig, Job } from "./types";
 
@@ -43,7 +42,7 @@ export async function runScrape(opts: RunOptions): Promise<RunResult> {
   const used = await loadUsed(opts.db, list);
   const limit = pLimit(settings.concurrency);
 
-  const results = await Promise.all(list.map((c) => limit(() => scrapeOne(c, { db: opts.db, now, recentDays, role: "all", used }))));
+  const results = await Promise.all(list.map((c) => limit(() => scrapeOne(c, { db: opts.db, now, recentDays, filters: {}, used }))));
 
   // Companies with new jobs first (newest job first), then empty ones, then errors.
   results.sort((a, b) => {
@@ -59,9 +58,7 @@ export interface BatchOptions {
   /** Companies to check, in this order. */
   companies: CompanyConfig[];
   recentDays?: number;
-  role?: RoleFilter;
-  /** ISO codes. Empty = all countries. */
-  countries?: ReadonlySet<string>;
+  filters?: JobFilters;
   /** Stop once this many companies with matching jobs are found. */
   want?: number;
   now?: Date;
@@ -70,13 +67,13 @@ export interface BatchOptions {
 }
 
 /**
- * Check companies in order until `want` of them have new jobs matching the role and countries.
+ * Check companies in order until `want` of them have new jobs matching the filters.
  * Returns every company checked, including ones without jobs or with an error.
  * Boards are fetched in parallel rounds, but results end at the last company needed,
  * so the next batch continues with the first company not in the results.
  */
 export async function runBatch(opts: BatchOptions): Promise<CompanyResult[]> {
-  const { db, companies, want = settings.companiesPerLoad, role = "all", countries = new Set<string>(), budgetMs = 35_000 } = opts;
+  const { db, companies, want = settings.companiesPerLoad, filters = {}, budgetMs = 35_000 } = opts;
   const now = opts.now ?? new Date();
   const recentDays = opts.recentDays ?? settings.recentDays;
   const started = Date.now();
@@ -88,11 +85,11 @@ export async function runBatch(opts: BatchOptions): Promise<CompanyResult[]> {
 
   while (next < companies.length && found < want && Date.now() - started < budgetMs) {
     const round = companies.slice(next, next + settings.concurrency);
-    const scraped = await Promise.all(round.map((c) => limit(() => scrapeOne(c, { db, now, recentDays, role, countries, used }))));
+    const scraped = await Promise.all(round.map((c) => limit(() => scrapeOne(c, { db, now, recentDays, filters, used }))));
     for (const r of scraped) {
       results.push(r);
       next++;
-      if (r.candidates.some((c) => matchesRole(c.tech, role) && matchesCountries(c.countries, countries)) && ++found === want) break;
+      if (r.candidates.some((c) => matchesFilters(c, filters)) && ++found === want) break;
     }
   }
   return results;
@@ -102,24 +99,22 @@ interface ScrapeContext {
   db: Db;
   now: Date;
   recentDays: number;
-  role: RoleFilter;
-  countries?: ReadonlySet<string>;
+  filters: JobFilters;
   /** jobKeys already used in a post. */
   used: Set<string>;
 }
 
-async function scrapeOne(c: CompanyConfig, { db, now, recentDays, role, countries, used }: ScrapeContext): Promise<CompanyResult> {
+async function scrapeOne(c: CompanyConfig, { db, now, recentDays, filters, used }: ScrapeContext): Promise<CompanyResult> {
   const started = Date.now();
   const base = { companyId: c.id, companyName: c.name, careersUrl: c.careersUrl };
   try {
-    const jobs = await scraperFor(c)(c);
+    const jobs = await scraperFor(c)(c, { details: true });
     const firstSeen = await recordSeen(db, c.id, jobs, now);
     const candidates = selectCandidates(jobs, {
       now,
       recentDays,
       maxJobs: c.maxJobs ?? settings.maxJobsPerCompany,
-      role,
-      countries,
+      ...filters,
       include: c.include,
       exclude: [...(c.exclude ?? []), ...settings.globalExclude],
       used,

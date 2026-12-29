@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { jobKey, selectCandidates } from "@/scrapers/filter";
+import { selectCandidates } from "@/scrapers/filter";
+import { jobKey } from "@/scrapers/match";
 import type { Job } from "@/scrapers/types";
 
 const now = new Date("2026-12-10T12:00:00Z");

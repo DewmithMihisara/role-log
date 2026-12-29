@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, Briefcase, Check, Copy, ListFilter, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
+import { useCallback, useState } from "react";
+import dynamic from "next/dynamic";
+import { AlertCircle, Briefcase, Check, Copy, Globe, ListFilter, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
 import { companies, settings } from "@config";
 import { buildCaption, LINKEDIN_LIMIT } from "@/caption/buildCaption";
 import { fitSelection } from "@/caption/fitSelection";
@@ -9,10 +10,15 @@ import { CaptionPanel } from "@/components/generate/CaptionPanel";
 import { CompanyFilter } from "@/components/generate/CompanyFilter";
 import { CompanySection } from "@/components/generate/CompanySection";
 import { Button, EmptyState, PageHeader, Toast, Toolbar } from "@/components/ui";
+import { countries as allCountries } from "@/geo/countries";
+import { matchesCountries } from "@/geo/match";
 import { api } from "@/lib/api";
 import { jobKey, type Candidate } from "@/scrapers/filter";
 import { matchesRole, type RoleFilter } from "@/scrapers/role";
 import type { CompanyResult } from "@/scrapers/run";
+
+/** Holds the map shapes, so it's only loaded when opened. */
+const CountryPicker = dynamic(() => import("@/components/generate/CountryPicker"));
 
 const DAY_OPTIONS = [1, 2, 3, 5, 7, 14];
 const ROLE_OPTIONS: { value: RoleFilter; label: string }[] = [
@@ -26,6 +32,9 @@ const keyOf = (c: Candidate) => jobKey(c.companyId, c.jobId);
 export default function GeneratePage() {
   const [recentDays, setRecentDays] = useState(settings.recentDays);
   const [role, setRole] = useState<RoleFilter>("all");
+  /** ISO codes. Empty = all countries. */
+  const [countries, setCountries] = useState<ReadonlySet<string>>(new Set());
+  const [mapOpen, setMapOpen] = useState(false);
   const [unticked, setUnticked] = useState<Set<string>>(new Set());
   const [filterOpen, setFilterOpen] = useState(false);
   /** Companies checked so far, and the day range they were checked with. Null before the first scrape. */
@@ -39,26 +48,32 @@ export default function GeneratePage() {
 
   // What the filters let through. The caption only contains jobs from these sections.
   const results = loaded?.results ?? [];
-  const matching = new Map(results.map((r) => [r.companyId, r.candidates.filter((c) => matchesRole(c.tech, role))]));
+  const matching = new Map(results.map((r) => [r.companyId, r.candidates.filter((c) => matchesRole(c.tech, role) && matchesCountries(c.countries, countries))]));
   /** The user picked specific companies, so each one gets a section even without jobs. */
   const picking = unticked.size > 0;
   const sections = results
     .filter((r) => !unticked.has(r.companyId))
     .map((r) => ({ ...r, jobs: matching.get(r.companyId)! }))
     .filter((r) => r.jobs.length || picking);
+  /** Left out by the country filter only because we couldn't read their location. */
+  const unplaced = countries.size
+    ? results.filter((r) => !unticked.has(r.companyId)).flatMap((r) => r.candidates).filter((c) => matchesRole(c.tech, role) && c.countries === null).length
+    : 0;
+  const countryLabel =
+    countries.size === 0 ? "All countries" : countries.size === 1 ? allCountries.find((c) => countries.has(c.code))?.name : `${countries.size} countries`;
   const withJobs = sections.filter((s) => s.jobs.length).length;
   const failed = picking ? [] : results.filter((r) => r.error);
   const unchecked = activeCompanies.filter((c) => !unticked.has(c.id) && !matching.has(c.id));
-  // Tech / Non-tech: checked companies without matching jobs drop out of the list, unless ticked.
+  // Role or country filter: checked companies without matching jobs drop out of the list, unless ticked.
   const filterCompanies = activeCompanies
-    .filter((c) => role === "all" || !unticked.has(c.id) || matching.get(c.id)?.length !== 0)
+    .filter((c) => (role === "all" && !countries.size) || !unticked.has(c.id) || matching.get(c.id)?.length !== 0)
     .map((c) => ({ id: c.id, name: c.name, jobs: matching.get(c.id)?.length }));
   const tickedCount = activeCompanies.filter((c) => !unticked.has(c.id)).length;
 
   function emptyText(r: CompanyResult) {
     if (r.error) return "We couldn't check this company right now. Please try again later.";
     if (!r.totalOpen) return "There are no jobs at this company at the moment.";
-    return `There are no new ${role === "all" ? "" : `${role} `}jobs at this company at the moment.`;
+    return `There are no new ${role === "all" ? "" : `${role} `}jobs at this company${countries.size ? " for the selected countries" : ""} at the moment.`;
   }
 
   const captionGroups = sections.map((s) => ({ companyName: s.companyName, jobs: s.jobs.filter(isOn) }));
@@ -79,7 +94,7 @@ export default function GeneratePage() {
       const res = await api("/api/scrape", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ companyIds: ids, recentDays: days, role }),
+        body: JSON.stringify({ companyIds: ids, recentDays: days, role, countries: [...countries] }),
       });
       if (!res.ok) throw new Error(`Scraping failed (${res.status}). Please try again.`);
       const added = ((await res.json()) as { results: CompanyResult[] }).results;
@@ -107,6 +122,14 @@ export default function GeneratePage() {
       return next;
     });
   }
+
+  const toggleCountry = useCallback((code: string) => {
+    setCountries((s) => {
+      const next = new Set(s);
+      if (!next.delete(code)) next.add(code);
+      return next.size === allCountries.length ? new Set() : next;
+    });
+  }, []);
 
   function toggleCompany(id: string) {
     setUnticked((s) => {
@@ -184,13 +207,18 @@ export default function GeneratePage() {
         </label>
         {loaded && (
           <span className="px-2 text-muted">
-            <b className="font-medium text-ink">{withJobs}</b> {withJobs === 1 ? "company" : "companies"} with jobs · {tickedCount - unchecked.length} of {tickedCount} checked
+            <b className="font-medium text-ink">{withJobs}</b> with jobs · {tickedCount - unchecked.length} of {tickedCount} checked
           </span>
         )}
-        <Button variant="primary" onClick={() => load(true)} disabled={loading || !tickedCount} className="ml-auto">
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-          {loading ? "Scraping…" : loaded ? "Scrape again" : "Scrape jobs"}
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button onClick={() => setMapOpen(true)} disabled={loading} aria-haspopup="dialog" title="Choose countries">
+            <Globe className={`size-4 ${countries.size ? "text-primary" : ""}`} /> {countryLabel}
+          </Button>
+          <Button variant="primary" onClick={() => load(true)} disabled={loading || !tickedCount}>
+            {loading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+            {loading ? "Scraping…" : loaded ? "Scrape again" : "Scrape jobs"}
+          </Button>
+        </div>
       </Toolbar>
 
       {error && (
@@ -237,9 +265,15 @@ export default function GeneratePage() {
                   text={
                     unchecked.length
                       ? `${unchecked.length} companies haven't been checked yet.`
-                      : "No new jobs match these filters. Try a longer time range, another role or more companies."
+                      : "No new jobs match these filters. Try a longer time range, another role, more countries or more companies."
                   }
                 />
+              )}
+
+              {unplaced > 0 && (
+                <p className="px-3 text-center text-xs text-subtle">
+                  {unplaced} {unplaced === 1 ? "job is" : "jobs are"} hidden because the location is unclear. Choose All countries to see {unplaced === 1 ? "it" : "them"}.
+                </p>
               )}
 
               {failed.length > 0 && (
@@ -278,6 +312,7 @@ export default function GeneratePage() {
         )}
       </div>
 
+      {mapOpen && <CountryPicker selected={countries} onToggle={toggleCountry} onAll={() => setCountries(new Set())} onClose={() => setMapOpen(false)} />}
       <Toast message={toast} />
     </>
   );
